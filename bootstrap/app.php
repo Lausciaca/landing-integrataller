@@ -12,6 +12,8 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // Detrás de Traefik (Docker): confiar en X-Forwarded-* para que Laravel sepa que la visita llegó por HTTPS.
+        $middleware->trustProxies(at: '*');
         // Written by JavaScript (consent banner and Meta Pixel), read as plain text.
         $middleware->encryptCookies(except: ['it_consent', '_fbp', '_fbc']);
         // Public lead form without login (honeypot + throttle). The Facebook and
