@@ -103,11 +103,11 @@ class AnalyticsTest extends TestCase
 
     public function test_signup_click_is_an_accepted_event(): void
     {
-        $this->beacon(['t' => 'signup_click', 'p' => '/', 'a' => $this->attribution(), 'l' => 'Probá 1 mes gratis'])->assertNoContent();
+        $this->beacon(['t' => 'signup_click', 'p' => '/', 'a' => $this->attribution(), 'l' => 'Empezá ahora'])->assertNoContent();
 
         $event = AnalyticsEvent::sole();
         $this->assertSame('signup_click', $event->type);
-        $this->assertSame('Probá 1 mes gratis', $event->label);
+        $this->assertSame('Empezá ahora', $event->label);
         $this->assertSame('Video taller', $event->utm_content);
     }
 

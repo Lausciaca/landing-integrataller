@@ -75,14 +75,16 @@ class LandingTest extends TestCase
         $html = $this->get('/')
             ->assertOk()
             ->assertSee('Para talleres con varias sucursales o equipos de 4 o más')
-            ->assertSee('1 mes gratis + 50% en la beta')
+            ->assertSee('50% de descuento de por vida')
+            ->assertSee('data-cuenta-regresiva', false)
+            ->assertDontSee('gratis')
             ->assertSee('data-demo-dialog', false)
             ->assertDontSee('cotizador')
             ->getContent();
 
         // Portada: la demo sigue siendo el principal; el alta es el segundo botón y "Ver cómo funciona" pasa a enlace.
         $this->assertStringContainsString('class="boton boton-claro" data-cta="demo">Pedí tu demo</a>', $html);
-        $this->assertStringContainsString('href="https://app.integrataller.com/auth/google/redirect" class="boton boton-borde-claro" data-cta="registro" data-registro>Probá 1 mes gratis</a>', $html);
+        $this->assertStringContainsString('href="https://app.integrataller.com/auth/google/redirect" class="boton boton-borde-claro" data-cta="registro" data-registro>Empezá ahora</a>', $html);
         $this->assertStringContainsString('>Ver cómo funciona</a>', $html);
         $this->assertStringNotContainsString('class="boton boton-borde-claro">Ver cómo funciona', $html);
         // Clientes actuales: "Ingresar" en el encabezado y en el menú del celular.
@@ -100,7 +102,7 @@ class LandingTest extends TestCase
     public function test_closing_block_on_inner_pages_offers_both_buttons(): void
     {
         $this->get('/servicios')->assertOk()
-            ->assertSee('data-cta="registro" data-registro>Probá 1 mes gratis</a>', false)
+            ->assertSee('data-cta="registro" data-registro>Empezá ahora</a>', false)
             ->assertSee('data-cta="demo">Pedí tu demo</a>', false);
     }
 

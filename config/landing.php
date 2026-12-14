@@ -50,6 +50,18 @@ return [
     'pricing_fallback' => [],
 
     /*
+    | Promo de lanzamiento: descuento de por vida para quien se suma antes de
+    | la fecha límite (hora de Argentina). El porcentaje es el descuento del
+    | plan Pro en el SaaS; descuento_pct es solo el respaldo si el SaaS no
+    | responde. Pasada la fecha, la promo y su cuenta regresiva dejan de
+    | mostrarse solas.
+    */
+    'promo' => [
+        'descuento_pct' => 50,
+        'hasta' => env('LANDING_PROMO_HASTA', '2026-12-31 23:59:59'),
+    ],
+
+    /*
     | Textos pendientes de confirmar por el dueño. Están todos acá para
     | editarlos en un solo lugar; cada uno lleva su TODO-CONFIRMAR.
     */
@@ -61,12 +73,15 @@ return [
         'response_time_text' => 'Te escribimos en menos de 2 horas, de lunes a sábado de 9 a 19.',
 
         // TODO-CONFIRMAR: "Sin permanencia" (va debajo de los botones de la portada y del cierre; en precios va pricing_trust_line).
-        'risk_reversal' => '1 mes gratis, sin tarjeta. Sin permanencia. Cancelás cuando quieras.',
+        'risk_reversal' => 'Empezás al instante con tu cuenta de Google. Sin permanencia.',
 
         // Preguntas frecuentes que dependen de definiciones del dueño.
         'faq' => [
             // TODO-CONFIRMAR: ¿hay contrato o permanencia mínima?
             'permanencia' => 'No. Pagás mes a mes y cancelás cuando quieras.',
+            // TODO-CONFIRMAR: condiciones del descuento de por vida (¿se pierde si das de baja la cuenta y volvés?).
+            // :pct y :fecha se completan con config('landing.promo').
+            'promo' => 'Si te registrás antes del :fecha, pagás tu plan con :pct% de descuento de por vida: no es por unos meses, el descuento queda en tu cuenta mientras sigas usando IntegraTaller.',
             // TODO-CONFIRMAR: el dueño todavía no definió si el sistema emite factura electrónica de ARCA.
             'arca' => 'Escribinos por WhatsApp y te contamos cómo encaja la facturación de tu taller con IntegraTaller.',
             // TODO-CONFIRMAR: política de respaldos y de entrega de datos al darse de baja.

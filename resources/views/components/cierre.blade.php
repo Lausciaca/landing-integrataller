@@ -9,7 +9,7 @@
         </div>
         <div class="flex shrink-0 flex-col gap-3 sm:flex-row">
             <a href="{{ route('contacto') }}" class="boton boton-claro" data-cta="demo">Pedí tu demo</a>
-            <a href="{{ \App\Support\Saas::signupUrl() }}" class="boton boton-borde-claro" data-cta="registro" data-registro>Probá 1 mes gratis</a>
+            <a href="{{ \App\Support\Saas::signupUrl() }}" class="boton boton-borde-claro" data-cta="registro" data-registro>Empezá ahora</a>
         </div>
     </div>
 </section>

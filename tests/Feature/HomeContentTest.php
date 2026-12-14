@@ -24,12 +24,13 @@ class HomeContentTest extends TestCase
             '¿Emite factura electrónica de ARCA?',
             '¿Qué pasa con mis datos? ¿Puedo exportarlos?',
             '¿Qué pasa si se corta internet?',
-            '¿Cómo funciona el mes gratis?',
+            '¿Cómo funciona el descuento de por vida?',
         ] as $pregunta) {
             $this->assertSame(2, substr_count($html, $pregunta), "Falta en la página o en el FAQPage: {$pregunta}");
         }
         $this->assertGreaterThan(8, substr_count($html, '<details data-revelar class="pregunta'));
-        $this->assertStringContainsString('empezás al instante, sin tarjeta. Tenés 30 días', $html);
+        $this->assertStringContainsString('pagás tu plan con 50% de descuento de por vida', $html);
+        $this->assertStringNotContainsString('gratis', $html);
     }
 
     public function test_beneficios_en_plata_y_reversion_de_riesgo(): void
@@ -40,7 +41,7 @@ class HomeContentTest extends TestCase
         $this->assertStringContainsString('Presupuestos por WhatsApp', $html);
         $this->assertStringContainsString('Con recuperar un trabajo sin cobrar por mes, el sistema se paga solo.', $html);
         // Portada y cierre (precios no se muestra sin datos del SaaS).
-        $this->assertSame(2, substr_count($html, '1 mes gratis, sin tarjeta. Sin permanencia. Cancelás cuando quieras.'));
+        $this->assertSame(2, substr_count($html, 'Empezás al instante con tu cuenta de Google. Sin permanencia.'));
     }
 
     public function test_capturas_reales_con_dimensiones_y_carga_diferida_fuera_de_la_portada(): void

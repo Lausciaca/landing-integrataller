@@ -4,7 +4,10 @@
 @section('meta_description', 'Órdenes de trabajo, clientes y finanzas de todas tus sucursales en un solo sistema. Para talleres mecánicos y de estética vehicular. Pedí tu demo.')
 
 @php
+    use App\Support\Promo;
+
     $precios = app(\App\Services\PlanesPublicos::class)->datos();
+    $promo = Promo::texto();
 
     $questions = [
         ['q' => '¿En qué quedó la Hilux que entró el lunes?', 'today' => 'Hoy: preguntás en el taller.'],
@@ -46,9 +49,11 @@
         ['q' => '¿Tengo que instalar algo?', 'a' => 'No. Funciona en la nube: entrás desde la computadora, la tablet o el celular, desde cualquier lugar.'],
         ['q' => '¿Puedo usarlo con varias sucursales?', 'a' => 'Sí. Cada sucursal tiene su información, y vos podés ver todas juntas o una por una.'],
         $precios
-            ? ['q' => '¿Cuánto cuesta?', 'a' => 'El plan '.$precios['pro']['nombre'].' sale '.\App\Services\PlanesPublicos::pesos($precios['pro']['precio_final']).' por mes, final, con el precio de la beta'.($precios['pro']['descuento_pct'] > 0 ? ' (lista: '.\App\Services\PlanesPublicos::pesos($precios['pro']['precio']).')' : '').'. Es un precio fijo: incluye todas tus sucursales y todo tu equipo, sin costo extra.', 'precios' => true]
-            : ['q' => '¿Cuánto cuesta?', 'a' => 'Depende de la cantidad de sucursales y personas. En la beta tenés 1 mes gratis y 50% de descuento. Escribinos y te pasamos el precio exacto para tu taller.', 'whatsapp' => true],
-        ['q' => '¿Cómo funciona el mes gratis?', 'a' => 'Te registrás con tu cuenta de Google y empezás al instante, sin tarjeta. Tenés '.(($precios['prueba_dias'] ?? 0) > 0 ? $precios['prueba_dias'] : 30).' días para probarlo. Si te sirve, activás el débito automático con MercadoPago y el primer cobro es recién cuando termina la prueba. Si no, no pagás nada.'],
+            ? ['q' => '¿Cuánto cuesta?', 'a' => 'El plan '.$precios['pro']['nombre'].' sale '.\App\Services\PlanesPublicos::pesos($precios['pro']['precio_final']).' por mes, final'.($precios['pro']['descuento_pct'] > 0 ? ($promo ? ', con el '.$promo.' si te sumás antes del '.Promo::fecha() : ', con descuento').' (lista: '.\App\Services\PlanesPublicos::pesos($precios['pro']['precio']).')' : '').'. Es un precio fijo: incluye todas tus sucursales y todo tu equipo, sin costo extra.', 'precios' => true]
+            : ['q' => '¿Cuánto cuesta?', 'a' => 'Depende de la cantidad de sucursales y personas.'.($promo ? ' Si te sumás antes del '.Promo::fecha().', tenés '.$promo.'.' : '').' Escribinos y te pasamos el precio exacto para tu taller.', 'whatsapp' => true],
+        $promo
+            ? ['q' => '¿Cómo funciona el descuento de por vida?', 'a' => strtr(config('landing.copy.faq.promo'), [':fecha' => Promo::fecha(), ':pct' => Promo::porcentaje()])]
+            : null,
         ['q' => '¿Tengo que firmar un contrato o hay permanencia?', 'a' => config('landing.copy.faq.permanencia')],
         ['q' => 'Tengo todo en Excel o en otro sistema, ¿cómo paso mis datos?', 'a' => 'Te acompañamos en la carga: sucursales, equipo, clientes y servicios, como contamos en "Cómo empezar". No arrancás de cero solo.'],
         ['q' => '¿Emite factura electrónica de ARCA?', 'a' => config('landing.copy.faq.arca'), 'whatsapp' => true],
@@ -56,6 +61,7 @@
         ['q' => '¿Qué pasa si se corta internet?', 'a' => config('landing.copy.faq.internet')],
         ['q' => '¿Puedo recibir consejos aunque todavía no quiera una demo?', 'a' => 'Sí. Suscribite a la guía mensual al pie de esta página: confirmás tu email y te das de baja cuando quieras.'],
     ];
+    $faqs = array_values(array_filter($faqs));
     $riesgo = config('landing.copy.risk_reversal');
 @endphp
 
@@ -68,7 +74,9 @@
             <div class="portada-entrada flex flex-col">
                 <p class="t-cuerpo-chico font-medium text-celeste-400 md:text-[15px]">
                     Para talleres con varias sucursales o equipos de 4 o más
-                    <span class="oferta mt-2 flex w-fit md:mt-3">1 mes gratis + 50% en la beta</span>
+                    @if ($promo)
+                        <span class="oferta mt-2 flex w-fit md:mt-3">{{ $promo }}</span>
+                    @endif
                 </p>
                 <h1 class="t-display portada-titulo mt-4 max-w-[36rem] !text-white md:mt-5">El control de todas tus sucursales, en un solo sistema.</h1>
                 <p class="mt-5 max-w-[32rem] text-azul-100 max-sm:order-1 md:mt-6 md:text-[18px] md:leading-7">
@@ -77,8 +85,9 @@
                 <div class="mt-5 md:mt-9">
                     <div class="flex flex-col gap-3 sm:flex-row">
                         <a href="{{ route('contacto') }}" class="boton boton-claro" data-cta="demo">Pedí tu demo</a>
-                        <a href="{{ \App\Support\Saas::signupUrl() }}" class="boton boton-borde-claro" data-cta="registro" data-registro>Probá 1 mes gratis</a>
+                        <a href="{{ \App\Support\Saas::signupUrl() }}" class="boton boton-borde-claro" data-cta="registro" data-registro>Empezá ahora</a>
                     </div>
+                    <x-cuenta-regresiva compacto class="mt-3" />
                     {{-- TODO-CONFIRMAR: "Sin permanencia" (texto en config/landing.php, copy.risk_reversal) --}}
                     <p class="t-cuerpo-chico mt-3 text-azul-100">{{ $riesgo }}</p>
                     <a href="#como-funciona" class="t-cuerpo-chico mt-2 inline-flex items-center gap-1 font-medium text-azul-100 underline underline-offset-4 hover:text-white">Ver cómo funciona</a>
@@ -426,9 +435,10 @@
             <p class="t-cuerpo-grande mt-4 max-w-[36rem] text-azul-100">Todas tus sucursales, un solo sistema. Te mostramos cómo funciona con el trabajo de tu taller.</p>
             <div class="mt-8 flex flex-col gap-3 sm:flex-row">
                 <a href="{{ route('contacto') }}" class="boton boton-claro" data-cta="demo">Pedí tu demo</a>
-                <a href="{{ \App\Support\Saas::signupUrl() }}" class="boton boton-borde-claro" data-cta="registro" data-registro>Probá 1 mes gratis</a>
+                <a href="{{ \App\Support\Saas::signupUrl() }}" class="boton boton-borde-claro" data-cta="registro" data-registro>Empezá ahora</a>
             </div>
             <p class="t-cuerpo-chico mt-3 text-azul-100">{{ $riesgo }}</p>
+            <x-cuenta-regresiva compacto class="mt-2" />
         </div>
     </section>
 @endsection

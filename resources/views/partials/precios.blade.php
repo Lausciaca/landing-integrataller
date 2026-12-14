@@ -5,16 +5,13 @@
 --}}
 @php
     use App\Services\PlanesPublicos;
+    use App\Support\Promo;
 
     $pro = $precios['pro'];
     $corporation = $precios['corporation'];
     $porcentaje = fn (float $valor) => rtrim(rtrim(number_format($valor, 2, ',', ''), '0'), ',');
-    $pruebaTexto = match (true) {
-        $precios['prueba_dias'] === 30 => '1 mes gratis',
-        $precios['prueba_dias'] > 0 => $precios['prueba_dias'].' días gratis',
-        default => null,
-    };
-    $oferta = collect([$pruebaTexto, $pro['descuento_pct'] > 0 ? $porcentaje($pro['descuento_pct']).'% en la beta' : null])->filter()->join(' + ');
+    // La promo de por vida usa el descuento del plan en el SaaS; pasada la fecha límite deja de mostrarse.
+    $oferta = Promo::texto($pro['descuento_pct']);
     $ahorro = $pro['precio'] - $pro['precio_final'];
     $funciones = ['Órdenes de trabajo', 'Clientes y vehículos', 'Caja y finanzas', 'Stock de repuestos', 'Turnos', 'Reportes', 'Presupuestos por WhatsApp', 'Seguimiento para el cliente'];
     // IA verificada en el SaaS: lectura de tickets de gastos, asistente de campañas y asistente de ayuda.
@@ -26,7 +23,7 @@
         'Ayuda con IA dentro del sistema',
     ])) : [];
     $confianza = [
-        ['icon' => 'credit-card', 'texto' => 'Empezás sin tarjeta'],
+        ['icon' => 'clock', 'texto' => 'Empezás al instante'],
         ['icon' => 'cloud', 'texto' => 'Sin instalación'],
         ['icon' => 'banknote', 'texto' => 'Precio fijo en pesos'],
         ['icon' => 'whatsapp', 'texto' => 'Soporte por WhatsApp'],
@@ -46,11 +43,15 @@
             <article data-revelar class="precio-destacado relative flex flex-col overflow-hidden rounded-xl p-6 text-white sm:p-8 md:p-10">
                 <div class="flex flex-wrap items-center justify-between gap-3">
                     <h3 class="t-titulo-2 !text-white">Plan {{ $pro['nombre'] }}</h3>
-                    @if ($oferta !== '')
+                    @if ($oferta)
                         <span class="oferta">{{ $oferta }}</span>
                     @endif
                 </div>
                 <p class="mt-2 text-azul-100">Para talleres con una o varias sucursales.</p>
+
+                @if ($oferta)
+                    <x-cuenta-regresiva class="mt-6" />
+                @endif
 
                 <div class="mt-8">
                     @if ($ahorro > 0)
@@ -87,12 +88,12 @@
 
                 <div class="mt-auto pt-8">
                     <div class="flex flex-col gap-3 sm:flex-row">
-                        <a href="{{ \App\Support\Saas::signupUrl() }}" class="boton boton-claro" data-cta="registro" data-registro>{{ $pruebaTexto ? 'Probá '.$pruebaTexto : 'Empezá ahora' }}</a>
+                        <a href="{{ \App\Support\Saas::signupUrl() }}" class="boton boton-claro" data-cta="registro" data-registro>Empezá ahora</a>
                         <a href="{{ route('contacto') }}" class="boton boton-borde-claro" data-cta="demo">Pedí tu demo</a>
                     </div>
-                    @if ($pruebaTexto)
-                        <p class="t-cuerpo-chico mt-4 text-azul-100">Empezás hoy, sin tarjeta. Si te sirve, activás el débito automático con MercadoPago antes de que termine la prueba.</p>
-                    @endif
+                    <p class="t-cuerpo-chico mt-4 text-azul-100">
+                        Te registrás con tu cuenta de Google y empezás hoy.@if ($oferta) Si te sumás antes del {{ Promo::fecha() }}, el descuento te queda de por vida.@endif
+                    </p>
                 </div>
             </article>
 

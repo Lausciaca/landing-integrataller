@@ -3,8 +3,10 @@
     <div class="p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:p-8" tabindex="-1" autofocus>
         <div class="flex items-start justify-between gap-4">
             <div>
-                <span class="oferta">1 mes gratis + 50% en la beta</span>
-                <h2 id="dialogo-demo-titulo" class="t-titulo-2 mt-3">Pedí tu demo</h2>
+                @if ($promo = \App\Support\Promo::texto())
+                    <span class="oferta mb-3">{{ $promo }}</span>
+                @endif
+                <h2 id="dialogo-demo-titulo" class="t-titulo-2">Pedí tu demo</h2>
                 <p class="mt-1 text-texto-secundario">Tres datos y te escribimos por WhatsApp.</p>
             </div>
             <button type="button" data-dialog-close aria-label="Cerrar"
@@ -19,7 +21,7 @@
 
         <p class="mt-5 border-t border-borde pt-5 text-center text-texto-secundario">
             ¿Preferís empezar solo?
-            <a href="{{ \App\Support\Saas::signupUrl() }}" class="enlace" data-cta="registro" data-registro>Probá 1 mes gratis</a>
+            <a href="{{ \App\Support\Saas::signupUrl() }}" class="enlace" data-cta="registro" data-registro>Creá tu cuenta</a>
         </p>
     </div>
 </dialog>

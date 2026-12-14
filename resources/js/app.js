@@ -268,6 +268,39 @@ function initVideos() {
     });
 }
 
+// Cuenta regresiva de la promo de por vida (components/cuenta-regresiva): un segundo por vuelta y, al llegar a cero, se oculta
+function initCuentaRegresiva() {
+    const relojes = [...document.querySelectorAll('[data-cuenta-regresiva]')]
+        .map((el) => ({ el, hasta: Date.parse(el.dataset.hasta) }))
+        .filter(({ hasta }) => !Number.isNaN(hasta));
+    if (!relojes.length) return;
+
+    const dosCifras = (n) => String(n).padStart(2, '0');
+    const poner = (el, clave, valor) => el.querySelectorAll(`[data-${clave}]`).forEach((nodo) => {
+        if (nodo.textContent !== valor) nodo.textContent = valor;
+    });
+
+    let intervalo;
+    const actualizar = () => {
+        const ahora = Date.now();
+        relojes.forEach(({ el, hasta }) => {
+            const resto = Math.max(0, Math.floor((hasta - ahora) / 1000));
+            if (resto === 0) {
+                el.hidden = true;
+                return;
+            }
+            poner(el, 'dias', String(Math.floor(resto / 86400)));
+            poner(el, 'horas', dosCifras(Math.floor((resto % 86400) / 3600)));
+            poner(el, 'minutos', dosCifras(Math.floor((resto % 3600) / 60)));
+            poner(el, 'segundos', dosCifras(resto % 60));
+        });
+        if (relojes.every(({ el }) => el.hidden)) clearInterval(intervalo);
+    };
+
+    actualizar();
+    intervalo = setInterval(actualizar, 1000);
+}
+
 document.addEventListener('DOMContentLoaded', () => {
     initDemoDialog();
     initDemoForms();
@@ -276,4 +309,5 @@ document.addEventListener('DOMContentLoaded', () => {
     initScrollReveal();
     initRecorrido();
     initVideos();
+    initCuentaRegresiva();
 });

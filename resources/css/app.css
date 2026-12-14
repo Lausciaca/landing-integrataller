@@ -469,6 +469,32 @@
         font-weight: 700;
     }
 
+    /* Cuenta regresiva de la promo: bloques sobre el azul (o sobre blanco con -claro) */
+    .cuenta-regresiva-bloque {
+        display: flex;
+        flex-direction: column-reverse;
+        align-items: center;
+        border-radius: var(--radius-md);
+        background: rgba(255, 255, 255, 0.08);
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        padding: 8px 4px;
+        color: var(--color-blanco);
+    }
+
+    .cuenta-regresiva-bloque dt {
+        color: var(--color-azul-100);
+    }
+
+    .cuenta-regresiva-bloque-claro {
+        background: var(--color-blanco);
+        border-color: var(--color-borde);
+        color: var(--color-azul-800);
+    }
+
+    .cuenta-regresiva-bloque-claro dt {
+        color: var(--color-texto-secundario);
+    }
+
     /* Diálogo "Pedí tu demo": hoja desde abajo en el celular, ventana centrada desde 640px */
     .dialogo-demo {
         width: 100%;

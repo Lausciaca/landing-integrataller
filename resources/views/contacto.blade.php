@@ -11,7 +11,10 @@
                 <p class="t-etiqueta">Pedí tu demo</p>
                 <h1 class="t-display mt-4">Veamos cómo funciona en tu taller.</h1>
                 <p class="t-cuerpo-grande mt-5 max-w-[30rem] text-texto-secundario">Dejanos tres datos y te escribimos por WhatsApp para coordinar una demo según cómo trabaja tu taller.</p>
-                <span class="oferta mt-6">1 mes gratis + 50% en la beta</span>
+                @if ($promo = \App\Support\Promo::texto())
+                    <span class="oferta mt-6">{{ $promo }}</span>
+                    <x-cuenta-regresiva fondo="claro" class="mt-4" />
+                @endif
 
                 <ul class="mt-8 space-y-3">
                     @foreach (['Te mostramos órdenes, clientes, caja y sucursales.', 'Respondemos tus dudas sobre tu caso.', 'Te pasamos el precio para tu taller.'] as $item)

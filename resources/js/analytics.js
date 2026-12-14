@@ -278,7 +278,7 @@ function initTracking() {
         input.value = JSON.stringify(attribution);
     });
 
-    // "Probá 1 mes gratis": el alta del SaaS recibe los UTM de la visita para no perder la atribución.
+    // "Empezá ahora": el alta del SaaS recibe los UTM de la visita para no perder la atribución.
     document.querySelectorAll('a[data-registro]').forEach((link) => {
         try {
             const url = new URL(link.href);
@@ -304,7 +304,7 @@ function initTracking() {
         } else if (target.closest('[data-registro]')) {
             // Alta autogestionada: InitiateCheckout en Meta y begin_checkout en GA4, con consentimiento.
             const eventId = uuid();
-            send('signup_click', { l: text || 'Probá 1 mes gratis', e: eventId });
+            send('signup_click', { l: text || 'Empezá ahora', e: eventId });
             reportConversion('InitiateCheckout', 'begin_checkout', eventId);
         } else if (target.closest('[data-cta]')) {
             const cta = target.closest('[data-cta]');

@@ -36,13 +36,17 @@ class PreciosTest extends TestCase
         $html = $this->get('/')->assertOk()->getContent();
 
         $this->assertStringContainsString('id="precios"', $html);
-        $this->assertStringContainsString('1 mes gratis + 40% en la beta', $html);
+        $this->assertStringContainsString('40% de descuento de por vida', $html);
+        // La portada y la pregunta frecuente usan el mismo porcentaje que el plan, no el respaldo de la configuración.
+        $this->assertStringContainsString('<span class="oferta mt-2 flex w-fit md:mt-3">40% de descuento de por vida</span>', $html);
+        $this->assertStringNotContainsString('50% de descuento', $html);
+        $this->assertStringNotContainsString('gratis', $html);
         $this->assertStringContainsString("$\u{00A0}120.000", $html);
         $this->assertStringContainsString("$\u{00A0}72.000", $html);
         $this->assertStringContainsString('por mes, final', $html);
         // Ahorro de la beta calculado con los precios del plan.
         $this->assertStringContainsString("Ahorrás $\u{00A0}48.000 por mes", $html);
-        $this->assertStringContainsString('Empezás sin tarjeta', $html);
+        $this->assertStringContainsString('Empezás al instante', $html);
         // Precio fijo por plan: sin calculadora ni extras.
         $this->assertStringContainsString('Todas tus sucursales y todo tu equipo, sin costo extra.', $html);
         $this->assertStringNotContainsString('¿Cuántas sucursales?', $html);
