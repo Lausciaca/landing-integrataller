@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('title', 'IntegraTaller | Tu taller, en orden.')
-@section('meta_description', 'Órdenes de trabajo, clientes y finanzas de todas tus sucursales en un solo sistema. Para talleres mecánicos y de estética vehicular. Probalo 14 días gratis, sin tarjeta.')
+@section('meta_description', 'Órdenes de trabajo, clientes y finanzas de tu taller en un solo sistema. Para talleres mecánicos y de estética vehicular de cualquier tamaño. Probalo 14 días gratis, sin tarjeta.')
 
 @php
     use App\Support\Promo;
@@ -11,31 +11,36 @@
     // Días de la prueba gratis del SaaS (plan Trial); 14 si el SaaS no responde.
     $diasPrueba = ($precios['prueba_dias'] ?? 0) ?: 14;
     $pesos = fn ($monto) => \App\Services\PlanesPublicos::pesos($monto);
+    // Descuento de por vida de cada plan: "40% en el plan Pro y 50% en el plan Corporation".
+    $planesPromo = $precios ? array_filter([$precios['pro'], $precios['corporation']], fn ($plan) => $plan && $plan['descuento_pct'] > 0) : [];
+    $detallePromo = $planesPromo
+        ? collect($planesPromo)->map(fn ($plan) => Promo::porcentaje($plan['descuento_pct']).'% en el plan '.$plan['nombre'])->join(', ', ' y ')
+        : 'hasta '.Promo::porcentajeMaximo().'% según el plan';
 
     $questions = [
         ['q' => '¿En qué quedó la Hilux que entró el lunes?', 'today' => 'Hoy: preguntás en el taller.'],
-        ['q' => '¿Por qué no cierra la caja de Norte?', 'today' => 'Hoy: revisás planillas.'],
-        ['q' => '¿Cuánto facturamos este mes entre todas las sedes?', 'today' => 'Hoy: sumás a mano.'],
+        ['q' => '¿Por qué no cierra la caja de hoy?', 'today' => 'Hoy: revisás planillas.'],
+        ['q' => '¿Cuánto facturamos este mes?', 'today' => 'Hoy: sumás a mano.'],
         ['q' => '¿Quién hizo ese trabajo?', 'today' => 'Hoy: buscás en el chat.'],
     ];
 
-    // Un caso de ejemplo: una camioneta que entra el lunes a la sucursal Norte y se entrega el martes
+    // Un caso de ejemplo: una camioneta que entra el lunes al taller y se entrega el martes
     $journey = [
         ['icon' => 'car', 'when' => 'Lunes 08:40', 'title' => 'Recepción', 'text' => 'Ingresa una Toyota Hilux por ruido al frenar. Se registran el cliente y el pedido, y la orden queda abierta.', 'status' => 'Ingresado', 'tone' => 'neutro'],
         ['icon' => 'search', 'when' => 'Lunes 10:15', 'title' => 'Presupuesto', 'text' => 'El diagnóstico indica cambio de pastillas y discos. El presupuesto se envía al cliente para su aprobación.', 'status' => 'Esperando aprobación', 'tone' => 'alerta'],
         ['icon' => 'wrench', 'when' => 'Lunes 12:30', 'title' => 'Trabajo en taller', 'text' => 'El cliente aprueba. La tarea queda asignada a un técnico y el avance se ve desde cualquier lugar.', 'status' => 'En proceso', 'tone' => 'info'],
         ['icon' => 'check', 'when' => 'Martes 16:00', 'title' => 'Listo para retirar', 'text' => 'El trabajo se termina y se prueba. Se avisa al cliente que puede retirar el vehículo.', 'status' => 'Listo', 'tone' => 'exito'],
-        ['icon' => 'wallet', 'when' => 'Martes 18:20', 'title' => 'Cobro y cierre', 'text' => 'El pago ingresa a la caja de la sucursal Norte y la orden se cierra con todo su historial.', 'status' => 'Cerrado', 'tone' => 'cerrado'],
+        ['icon' => 'wallet', 'when' => 'Martes 18:20', 'title' => 'Cobro y cierre', 'text' => 'El pago ingresa a la caja del taller y la orden se cierra con todo su historial.', 'status' => 'Cerrado', 'tone' => 'cerrado'],
     ];
 
     $testimonial = collect(config('landing.testimonials', []))->first(fn ($t) => filled($t['quote'] ?? null));
 
     $features = [
-        'sucursales' => ['icon' => 'store', 'name' => 'Varias sucursales', 'text' => 'Todas tus sedes en un mismo sistema, con la información separada y comparable. Mirá una por una o todas juntas.'],
+        'sucursales' => ['icon' => 'store', 'name' => 'Una o varias sucursales', 'text' => 'Empezás con tu taller y, si abrís otra sede, la sumás sin pagar más. Cada una con su información, y todas juntas cuando las querés comparar.'],
         'ordenes' => ['icon' => 'clipboard', 'name' => 'Órdenes de trabajo', 'text' => 'Cada trabajo con sus tareas, repuestos, responsable y estado, desde el ingreso hasta la entrega.'],
         'clientes' => ['icon' => 'car', 'name' => 'Clientes y vehículos', 'text' => 'El historial de cada auto por patente y los datos del cliente a mano.'],
-        'caja' => ['icon' => 'wallet', 'name' => 'Caja y finanzas', 'text' => 'Cobros, pagos y deudas de cada sucursal. Sabé cuánto facturaste hoy.'],
-        'reportes' => ['icon' => 'bar-chart', 'name' => 'Reportes', 'text' => 'Facturación, órdenes y trabajos por sucursal, por período y por persona.'],
+        'caja' => ['icon' => 'wallet', 'name' => 'Caja y finanzas', 'text' => 'Cobros, pagos y deudas al día. Sabé cuánto facturaste hoy.'],
+        'reportes' => ['icon' => 'bar-chart', 'name' => 'Reportes', 'text' => 'Facturación, órdenes y trabajos por período, por persona y por sucursal.'],
         'equipo' => ['icon' => 'users', 'name' => 'Equipo y permisos', 'text' => 'Cada persona ve y hace lo que le corresponde: dueño, encargado o recepción.'],
         'presupuestos' => ['icon' => 'send', 'name' => 'Presupuestos por WhatsApp', 'text' => 'Armás el presupuesto y se lo mandás con un toque: le llega el link al PDF. Cuando te dice que sí, lo aprobás y queda listo para cobrar.'],
     ];
@@ -49,18 +54,21 @@
 
     $faqs = [
         ['q' => '¿Cómo funciona la prueba gratis?', 'a' => strtr(config('landing.copy.faq.prueba'), [':dias' => $diasPrueba])],
-        ['q' => '¿Sirve para talleres de estética vehicular?', 'a' => 'Sí. IntegraTaller sirve para talleres mecánicos y para lavado, detailing, pintura, polarizado y ploteo.'],
+        ['q' => '¿Sirve para un taller chico?', 'a' => 'Sí. IntegraTaller sirve para talleres de cualquier tamaño: desde el que atiende el dueño solo hasta el que tiene varias sucursales y un equipo grande. El precio es el mismo con una persona o con veinte, con una sucursal o con varias.'],
+        ['q' => '¿Sirve para talleres de estética vehicular?', 'a' => 'Sí. IntegraTaller sirve para talleres mecánicos y para lavado, detailing, cerámicos, pintura, polarizado y ploteo. En la demo podés ver una sucursal de estética con esos trabajos.'],
         ['q' => '¿Tengo que instalar algo?', 'a' => 'No. Funciona en la nube: entrás desde la computadora, la tablet o el celular, desde cualquier lugar.'],
-        ['q' => '¿Puedo usarlo con varias sucursales?', 'a' => 'Sí. Cada sucursal tiene su información, y vos podés ver todas juntas o una por una.'],
+        ['q' => '¿Puedo usarlo con varias sucursales?', 'a' => 'Sí, sin pagar más. Cada sucursal tiene su información, y vos podés ver todas juntas o una por una.'],
         $precios
-            ? ['q' => '¿Cuánto cuesta?', 'a' => 'El plan '.$precios['pro']['nombre'].' sale '.$pesos($precios['pro']['precio_final']).' por mes, final'.($precios['pro']['descuento_pct'] > 0 ? ($promo ? ', con el '.$promo.' si te sumás antes del '.Promo::fecha() : ', con descuento').' (lista: '.$pesos($precios['pro']['precio']).')' : '').'. Es un precio fijo: incluye todas tus sucursales y todo tu equipo, sin costo extra.', 'precios' => true]
-            : ['q' => '¿Cuánto cuesta?', 'a' => 'Depende de la cantidad de sucursales y personas.'.($promo ? ' Si te sumás antes del '.Promo::fecha().', tenés '.$promo.'.' : '').' Escribinos y te pasamos el precio exacto para tu taller.', 'whatsapp' => true],
+            ? ['q' => '¿Cuánto cuesta?', 'a' => collect([$precios['pro'], $precios['corporation']])->filter()->map(fn ($plan) => 'El plan '.$plan['nombre'].($plan['ia_consultas'] > 0 ? ', con IA,' : '').' sale '.$pesos($plan['precio_final']).' por mes, final'
+                    .($plan['descuento_pct'] > 0 ? ($promo ? ', con '.Promo::texto($plan['descuento_pct']) : ', con descuento').' (lista: '.$pesos($plan['precio']).')' : '').'.')->join(' ')
+                .' Es un precio fijo: incluye todas tus sucursales y todo tu equipo, sin costo extra.', 'precios' => true]
+            : ['q' => '¿Cuánto cuesta?', 'a' => 'Es un precio fijo por mes: incluye todas tus sucursales y todo tu equipo, sin costo extra.'.($promo ? ' Si te registrás hasta el '.Promo::fecha().' inclusive, tenés '.mb_strtolower($promo).'.' : '').' Escribinos y te pasamos los precios.', 'whatsapp' => true],
         ['q' => '¿Puedo pagar el año por adelantado?', 'a' => 'Sí. Pagás 10 meses y usás 12'.($precios
-            ? ': el plan '.$precios['pro']['nombre'].' sale '.$pesos($precios['pro']['precio_anual']).' por año, en vez de '.$pesos($precios['pro']['precio_final'] * 12).'.'
+            ? ': '.collect([$precios['pro'], $precios['corporation']])->filter()->map(fn ($plan) => 'el plan '.$plan['nombre'].' sale '.$pesos($plan['precio_anual']).' por año, en vez de '.$pesos($plan['precio_final'] * 12))->join('; ', ' y ').'.'
             : '.').' Lo pagás de una vez por MercadoPago (también en cuotas con tarjeta) o con débito automático anual.'],
         ['q' => '¿Cómo puedo pagar?', 'a' => config('landing.copy.faq.pagos'), 'whatsapp' => true],
         $promo
-            ? ['q' => '¿Cómo funciona el descuento de por vida?', 'a' => strtr(config('landing.copy.faq.promo'), [':fecha' => Promo::fecha(), ':pct' => Promo::porcentaje()])]
+            ? ['q' => '¿Cómo funciona el descuento de por vida?', 'a' => strtr(config('landing.copy.faq.promo'), [':fecha' => Promo::fecha(), ':detalle' => $detallePromo])]
             : null,
         ['q' => '¿Tengo que firmar un contrato o hay permanencia?', 'a' => config('landing.copy.faq.permanencia')],
         ['q' => '¿Qué incluye la preparación inicial?', 'a' => config('landing.copy.faq.preparacion')],
@@ -85,14 +93,14 @@
                     {{ $diasPrueba }} días gratis, sin tarjeta
                 </p>
                 <p class="t-cuerpo-chico font-medium text-celeste-400 md:text-[15px]">
-                    Para talleres con varias sucursales o equipos de 4 o más
+                    Para talleres de cualquier tamaño
                     @if ($promo)
                         <span class="oferta mt-2 flex w-fit md:mt-3">{{ $promo }}</span>
                     @endif
                 </p>
-                <h1 class="t-display portada-titulo mt-4 max-w-[36rem] !text-white md:mt-5">El control de todas tus sucursales, en un solo sistema.</h1>
+                <h1 class="t-display portada-titulo mt-4 max-w-[36rem] !text-white md:mt-5">El control de tu taller, en un solo sistema.</h1>
                 <p class="mt-5 max-w-[32rem] text-azul-100 max-sm:order-1 md:mt-6 md:text-[18px] md:leading-7">
-                    Órdenes de trabajo, clientes y finanzas centralizados. Sabé qué pasa en cada taller sin tener que estar ahí.
+                    Órdenes de trabajo, clientes y finanzas en un solo lugar. Sabé qué pasa en el taller sin tener que estar ahí, con una sucursal o con varias.
                 </p>
                 <div class="mt-5 md:mt-9">
                     <div class="flex flex-col gap-3 sm:flex-row">
@@ -100,6 +108,9 @@
                         <a href="{{ \App\Support\Saas::demoUrl() }}" target="_blank" rel="noopener" class="boton boton-borde-claro" data-cta="demo-publica">Ver la demo</a>
                     </div>
                     <x-cuenta-regresiva compacto class="mt-3" />
+                    @if ($promo)
+                        <p class="t-cuerpo-chico mt-2 text-azul-100">Registrate hasta el {{ Promo::fechaCorta() }} inclusive y el descuento te queda, aunque pagues en enero.</p>
+                    @endif
                     {{-- TODO-CONFIRMAR: "Sin permanencia" (texto en config/landing.php, copy.risk_reversal) --}}
                     <p class="t-cuerpo-chico mt-3 text-azul-100">{{ $riesgo }}</p>
                     <a href="#como-funciona" class="t-cuerpo-chico mt-2 inline-flex items-center gap-1 font-medium text-azul-100 underline underline-offset-4 hover:text-white">Ver cómo funciona</a>
@@ -138,7 +149,7 @@
         <div class="contenedor">
             <div data-revelar>
                 <p class="t-etiqueta">El día a día</p>
-                <h2 id="preguntas-dueno-title" class="t-titulo-1 mt-3 max-w-[680px]">Cuando el taller crece, las preguntas se repiten.</h2>
+                <h2 id="preguntas-dueno-title" class="t-titulo-1 mt-3 max-w-[680px]">Todos los días, las mismas preguntas.</h2>
             </div>
 
             <ul class="mt-8 border-t border-borde md:mt-12">
@@ -159,7 +170,7 @@
             </div>
 
             <p class="mt-8 text-texto-secundario">
-                Hecho para talleres mecánicos y de estética vehicular, con una o varias sucursales y equipos de 4 personas o más.
+                Hecho para talleres mecánicos y de estética vehicular de cualquier tamaño: desde el que atiende el dueño solo hasta el que tiene varias sucursales.
             </p>
         </div>
     </section>
@@ -167,7 +178,7 @@
     {{-- El recorrido de una orden --}}
     <section id="como-funciona" class="seccion bg-gris-50" aria-labelledby="recorrido-title">
         <div class="contenedor">
-            <x-section-heading data-revelar id="recorrido-title" align="center" eyebrow="Cómo funciona" title="Cada orden, del ingreso al cobro." subtitle="Un ejemplo: una camioneta entra el lunes a la mañana a la sucursal Norte y se entrega cobrada el martes a la tarde. Cada paso queda registrado." />
+            <x-section-heading data-revelar id="recorrido-title" align="center" eyebrow="Cómo funciona" title="Cada orden, del ingreso al cobro." subtitle="Un ejemplo: una camioneta entra al taller el lunes a la mañana y se entrega cobrada el martes a la tarde. Cada paso queda registrado." />
 
             <div class="recorrido relative mx-auto mt-12 max-w-[920px] md:mt-16">
                 <div data-recorrido-pista class="absolute bottom-7 left-7 top-7 w-0.5 -translate-x-1/2 bg-gris-200 lg:left-1/2" aria-hidden="true">
@@ -219,7 +230,7 @@
                     <x-nodos animado class="pointer-events-none absolute -bottom-24 -right-16 w-[300px] opacity-70 sm:-bottom-28 sm:-right-24 sm:w-[420px]" style="--nodos-base: var(--color-azul-700)" />
                     <div class="relative max-w-[340px]">
                         <p class="t-etiqueta !text-celeste-400">{{ $features['sucursales']['name'] }}</p>
-                        <h3 class="t-titulo-1 mt-4 !text-white">Todas tus sucursales, un solo sistema.</h3>
+                        <h3 class="t-titulo-1 mt-4 !text-white">Si abrís otra sucursal, el sistema crece con vos.</h3>
                         <p class="t-cuerpo-grande mt-4 text-azul-100">{{ $features['sucursales']['text'] }}</p>
                     </div>
                     <ul class="relative mt-8 grid max-w-[300px] gap-2 lg:mt-auto lg:pt-10" aria-hidden="true">
@@ -312,9 +323,9 @@
             <x-section-heading data-revelar id="plata-title" eyebrow="Plata y control" title="Lo que hoy se te escapa, ahora queda a la vista." />
             <ul class="mt-10 grid gap-5 md:mt-12 md:grid-cols-3">
                 @foreach ([
-                    ['icon' => 'wallet', 'title' => 'Ninguna orden se te pasa sin cobrar.', 'text' => 'Cada orden muestra lo que falta cobrar y el tablero suma lo pendiente de todas las sucursales. Filtrás las órdenes con saldo y cobrás.'],
+                    ['icon' => 'wallet', 'title' => 'Ninguna orden se te pasa sin cobrar.', 'text' => 'Cada orden muestra lo que falta cobrar y el tablero suma todo lo pendiente. Filtrás las órdenes con saldo y cobrás.'],
                     ['icon' => 'send', 'title' => 'Presupuestos que salen por WhatsApp en el momento.', 'text' => 'El cliente recibe el link al presupuesto en su WhatsApp. Cuando te dice que sí, lo aprobás con un toque y el trabajo arranca.'],
-                    ['icon' => 'banknote', 'title' => 'La caja de cada sucursal, al día.', 'text' => 'Ingresos, egresos y el efectivo que tiene que haber en el cajón. Cerrás el día y comparás con lo contado.'],
+                    ['icon' => 'banknote', 'title' => 'La caja, al día.', 'text' => 'Ingresos, egresos y el efectivo que tiene que haber en el cajón. Cerrás el día y comparás con lo contado.'],
                 ] as $beneficio)
                     <li data-revelar class="tarjeta">
                         <x-icon :name="$beneficio['icon']" class="h-7 w-7 text-celeste-700" />
@@ -412,7 +423,7 @@
                 <x-section-heading data-revelar id="faq-title" eyebrow="Preguntas frecuentes" title="Antes de empezar." />
                 <a href="{{ \App\Support\WhatsApp::url() }}" target="_blank" rel="noopener noreferrer" class="boton boton-secundario w-full shrink-0 sm:w-auto">
                     <x-icon name="whatsapp" class="h-5 w-5" />
-                    Cotizá por WhatsApp
+                    Consultanos por WhatsApp
                 </a>
             </div>
             {{-- Más de 8 preguntas: desplegables nativos (<details>), accesibles con teclado y lector de pantalla --}}
@@ -444,13 +455,16 @@
         <div data-revelar class="contenedor relative py-16 md:py-24">
             <p class="t-etiqueta !text-celeste-400">IntegraTaller</p>
             <h2 id="cierre-title" class="t-display mt-4 !text-white">Tu taller, en orden.</h2>
-            <p class="t-cuerpo-grande mt-4 max-w-[36rem] text-azul-100">Todas tus sucursales, un solo sistema. Probalo {{ $diasPrueba }} días gratis, sin tarjeta.</p>
+            <p class="t-cuerpo-grande mt-4 max-w-[36rem] text-azul-100">Para talleres de cualquier tamaño. Probalo {{ $diasPrueba }} días gratis, sin tarjeta.</p>
             <div class="mt-8 flex flex-col gap-3 sm:flex-row">
                 <a href="{{ \App\Support\Saas::signupUrl() }}" class="boton boton-claro" data-cta="registro" data-registro>Probar gratis</a>
                 <a href="{{ \App\Support\Saas::demoUrl() }}" target="_blank" rel="noopener" class="boton boton-borde-claro" data-cta="demo-publica">Ver la demo</a>
             </div>
             <p class="t-cuerpo-chico mt-3 text-azul-100">{{ $riesgo }}</p>
             <x-cuenta-regresiva compacto class="mt-2" />
+            @if ($promo)
+                <p class="t-cuerpo-chico mt-2 text-azul-100">{{ $promo }} si te registrás hasta el {{ Promo::fecha() }} inclusive, aunque el primer pago sea en enero.</p>
+            @endif
         </div>
     </section>
 @endsection
@@ -465,7 +479,7 @@
             'operatingSystem' => 'Web',
             'url' => url('/'),
             'inLanguage' => 'es-AR',
-            'description' => 'Sistema de gestión para talleres mecánicos y de estética vehicular: órdenes de trabajo, clientes y finanzas de todas las sucursales en un solo lugar.',
+            'description' => 'Sistema de gestión para talleres mecánicos y de estética vehicular de cualquier tamaño: órdenes de trabajo, clientes y finanzas en un solo lugar, con una o varias sucursales.',
             'areaServed' => ['@type' => 'Country', 'name' => 'Argentina'],
             'featureList' => collect($features)->pluck('name')->all(),
         ] + ($precios ? ['offers' => [

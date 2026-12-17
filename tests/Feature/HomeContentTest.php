@@ -32,7 +32,10 @@ class HomeContentTest extends TestCase
             $this->assertSame(2, substr_count($html, $pregunta), "Falta en la página o en el FAQPage: {$pregunta}");
         }
         $this->assertGreaterThan(8, substr_count($html, '<details data-revelar class="pregunta'));
-        $this->assertStringContainsString('pagás tu plan con 50% de descuento de por vida', $html);
+        // Sin datos del SaaS: "hasta 50%" y la fecha límite inclusive, aunque el primer pago sea en enero.
+        $this->assertStringContainsString(' inclusive, el descuento queda guardado en tu cuenta para siempre', $html);
+        $this->assertStringContainsString('Vale aunque tu primer pago sea después de esa fecha (por ejemplo, en enero', $html);
+        $this->assertStringContainsString('¿Sirve para un taller chico?', $html);
         // Sin datos del SaaS, la prueba es de 14 días y el pago anual se explica sin montos.
         $this->assertStringContainsString('Son 14 días con todo el sistema y sin tarjeta', $html);
         $this->assertStringContainsString('Incluye hasta 1.000 filas de la planilla', $html);

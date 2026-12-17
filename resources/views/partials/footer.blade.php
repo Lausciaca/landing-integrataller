@@ -8,7 +8,7 @@
         <div>
             <x-logo variant="negativo" class="h-9" />
             <p class="mt-4 font-medium text-white">Tu taller, en orden.</p>
-            <p class="t-cuerpo-chico mt-3 max-w-[34ch]">Órdenes, clientes y finanzas de todas tus sucursales en un solo sistema.</p>
+            <p class="t-cuerpo-chico mt-3 max-w-[34ch]">Órdenes, clientes y finanzas de tu taller en un solo sistema, con una sucursal o con varias.</p>
             <ul class="t-cuerpo-chico mt-6 space-y-3">
                 <li>
                     <a href="{{ $whatsapp }}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 text-white hover:text-celeste-400">

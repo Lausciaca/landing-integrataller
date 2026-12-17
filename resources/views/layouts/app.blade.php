@@ -1,6 +1,6 @@
 @php
     $pageTitle = trim($__env->yieldContent('title')) ?: 'IntegraTaller | Tu taller, en orden.';
-    $pageDesc = trim($__env->yieldContent('meta_description')) ?: 'Sistema de gestión para talleres mecánicos y de estética vehicular. Órdenes de trabajo, clientes y finanzas de todas tus sucursales en un solo lugar.';
+    $pageDesc = trim($__env->yieldContent('meta_description')) ?: 'Sistema de gestión para talleres mecánicos y de estética vehicular de cualquier tamaño. Órdenes de trabajo, clientes y finanzas en un solo lugar.';
     $canonical = trim($__env->yieldContent('canonical')) ?: url()->current();
     $ogImage = asset(config('landing.og_image', 'og-image.png'));
 @endphp

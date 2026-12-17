@@ -74,8 +74,11 @@ class LandingTest extends TestCase
 
         $html = $this->get('/')
             ->assertOk()
-            ->assertSee('Para talleres con varias sucursales o equipos de 4 o más')
-            ->assertSee('50% de descuento de por vida')
+            ->assertSee('Para talleres de cualquier tamaño')
+            ->assertDontSee('equipos de 4')
+            ->assertDontSee('4 personas')
+            ->assertSee('Hasta 50% de descuento de por vida')
+            ->assertSee(' inclusive y el descuento te queda, aunque pagues en enero.')
             ->assertSee('data-cuenta-regresiva', false)
             ->assertSee('14 días gratis, sin tarjeta')
             ->assertSee('data-demo-dialog', false)
@@ -84,6 +87,9 @@ class LandingTest extends TestCase
 
         // Portada: la prueba gratis arriba de todo; "Probar gratis" es el principal y "Ver la demo" (taller de ejemplo) el segundo.
         $this->assertTrue(strpos($html, '14 días gratis, sin tarjeta') < strpos($html, '<h1'));
+        $this->assertStringContainsString('El control de tu taller, en un solo sistema.</h1>', $html);
+        // Encabezado: el mismo llamado principal que la portada.
+        $this->assertStringContainsString('class="boton boton-principal !min-h-11 px-4 md:px-5" data-cta="registro" data-registro>Probar gratis</a>', $html);
         $this->assertSame(2, substr_count($html, 'href="https://app.integrataller.com/auth/google/redirect" class="boton boton-claro" data-cta="registro" data-registro>Probar gratis</a>'));
         $this->assertSame(2, substr_count($html, 'href="https://app.integrataller.com/demo" target="_blank" rel="noopener" class="boton boton-borde-claro" data-cta="demo-publica">Ver la demo</a>'));
         $this->assertStringContainsString('class="boton boton-principal mt-10 w-full sm:w-auto md:mt-12" data-cta="registro" data-registro>Probar gratis</a>', $html);
@@ -104,8 +110,9 @@ class LandingTest extends TestCase
     public function test_closing_block_on_inner_pages_offers_both_buttons(): void
     {
         $this->get('/servicios')->assertOk()
-            ->assertSee('data-cta="registro" data-registro>Empezá ahora</a>', false)
-            ->assertSee('data-cta="demo">Pedí tu demo</a>', false);
+            ->assertSee('class="boton boton-claro" data-cta="registro" data-registro>Probar gratis</a>', false)
+            ->assertSee('data-cta="demo-publica">Ver la demo</a>', false)
+            ->assertDontSee('Empezá ahora');
     }
 
     public function test_whatsapp_links_open_the_conversation_with_the_demo_message(): void

@@ -12,7 +12,12 @@
     $porcentaje = fn (float $valor) => rtrim(rtrim(number_format($valor, 2, ',', ''), '0'), ',');
     // La promo de por vida usa el descuento del plan en el SaaS; pasada la fecha límite deja de mostrarse.
     $oferta = Promo::texto($pro['descuento_pct']);
+    $ofertaCorporation = $corporation ? Promo::texto($corporation['descuento_pct']) : null;
     $ahorro = $pro['precio'] - $pro['precio_final'];
+    $ahorroCorporation = $corporation ? $corporation['precio'] - $corporation['precio_final'] : 0;
+    // "40% en el plan Pro y 50% en el plan Corporation", para la aclaración de la fecha límite.
+    $detallePromo = collect([$pro, $corporation])->filter(fn ($plan) => $plan && $plan['descuento_pct'] > 0)
+        ->map(fn ($plan) => $porcentaje($plan['descuento_pct']).'% en el plan '.$plan['nombre'])->join(', ', ' y ');
     $funciones = ['Órdenes de trabajo', 'Clientes y vehículos', 'Caja y finanzas', 'Stock de repuestos', 'Turnos', 'Reportes', 'Presupuestos por WhatsApp', 'Seguimiento para el cliente'];
     // IA verificada en el SaaS: lectura de tickets de gastos, asistente de campañas y asistente de ayuda.
     $conIa = $corporation ? array_values(array_filter([
@@ -47,7 +52,7 @@
                         <span class="oferta">{{ $oferta }}</span>
                     @endif
                 </div>
-                <p class="mt-2 text-azul-100">Para talleres con una o varias sucursales.</p>
+                <p class="mt-2 text-azul-100">Para talleres de cualquier tamaño, con una o varias sucursales.</p>
 
                 @if ($oferta)
                     <x-cuenta-regresiva class="mt-6" />
@@ -88,11 +93,11 @@
 
                 <div class="mt-auto pt-8">
                     <div class="flex flex-col gap-3 sm:flex-row">
-                        <a href="{{ \App\Support\Saas::signupUrl() }}" class="boton boton-claro" data-cta="registro" data-registro>Empezá ahora</a>
-                        <a href="{{ route('contacto') }}" class="boton boton-borde-claro" data-cta="demo">Pedí tu demo</a>
+                        <a href="{{ \App\Support\Saas::signupUrl() }}" class="boton boton-claro" data-cta="registro" data-registro>Probar gratis</a>
+                        <a href="{{ \App\Support\Saas::demoUrl() }}" target="_blank" rel="noopener" class="boton boton-borde-claro" data-cta="demo-publica">Ver la demo</a>
                     </div>
                     <p class="t-cuerpo-chico mt-4 text-azul-100">
-                        Te registrás con tu cuenta de Google y empezás hoy.@if ($oferta) Si te sumás antes del {{ Promo::fecha() }}, el descuento te queda de por vida.@endif
+                        {{ $precios['prueba_dias'] ?: 14 }} días gratis, sin tarjeta. Te registrás con tu cuenta de Google y empezás hoy.
                     </p>
                 </div>
             </article>
@@ -101,14 +106,20 @@
                 <article data-revelar class="flex flex-col rounded-xl border border-borde bg-white p-6 sm:p-8 md:p-10">
                     <div class="flex flex-wrap items-center justify-between gap-3">
                         <h3 class="t-titulo-2">Plan {{ $corporation['nombre'] }}</h3>
-                        <x-estado tipo="info">Con IA</x-estado>
+                        <div class="flex flex-wrap items-center gap-2">
+                            @if ($ofertaCorporation)
+                                <span class="oferta">{{ $ofertaCorporation }}</span>
+                            @endif
+                            <x-estado tipo="info">Con IA</x-estado>
+                        </div>
                     </div>
-                    <p class="mt-2 text-texto-secundario">Para redes de sucursales que quieren sumar inteligencia artificial.</p>
+                    <p class="mt-2 text-texto-secundario">Para el taller que quiere sumar inteligencia artificial, con una o varias sucursales.</p>
 
                     <div class="mt-8">
-                        @if ($corporation['descuento_pct'] > 0)
-                            <p class="text-texto-secundario">
+                        @if ($ahorroCorporation > 0)
+                            <p class="flex flex-wrap items-center gap-x-3 gap-y-1 text-texto-secundario">
                                 <s class="tabular-nums"><span class="sr-only">Precio de lista: </span>{{ PlanesPublicos::pesos($corporation['precio']) }}</s>
+                                <span class="t-cuerpo-chico rounded-full bg-celeste-50 px-2.5 py-0.5 font-medium text-celeste-700">Ahorrás {{ PlanesPublicos::pesos($ahorroCorporation) }} por mes</span>
                             </p>
                         @endif
                         <p class="mt-1 flex flex-wrap items-baseline gap-x-3">
@@ -127,12 +138,23 @@
                     </ul>
 
                     <div class="mt-auto pt-8">
-                        <a href="{{ route('contacto') }}" class="boton boton-secundario w-full sm:w-auto" data-cta="demo">Pedí tu demo</a>
-                        <p class="t-cuerpo-chico mt-4 text-texto-secundario">Te mostramos cómo funciona la IA con los datos de tu taller.</p>
+                        <a href="{{ \App\Support\Saas::signupUrl() }}" class="boton boton-secundario w-full sm:w-auto" data-cta="registro" data-registro>Probar gratis</a>
+                        <p class="t-cuerpo-chico mt-4 text-texto-secundario">En la prueba gratis también usás la IA. Elegís el plan recién cuando pagás.</p>
                     </div>
                 </article>
             @endif
         </div>
+
+        @if ($oferta && $detallePromo)
+            {{-- La fecha límite cuenta el registro, no el pago: el descuento queda congelado en la cuenta al darse de alta (verificado en el SaaS). --}}
+            <p data-revelar class="mx-auto mt-6 flex max-w-[1040px] items-start gap-3 rounded-xl bg-azul-50 p-5 text-azul-800 md:mt-8 md:p-6">
+                <x-icon name="clock" class="mt-0.5 h-5 w-5 shrink-0 text-celeste-700" />
+                <span>
+                    <span class="font-bold">Registrate hasta el {{ Promo::fecha() }} inclusive</span> y el descuento queda en tu cuenta para siempre: {{ $detallePromo }}.
+                    Vale aunque tu primer pago sea en enero, cuando termina la prueba gratis.
+                </span>
+            </p>
+        @endif
 
         <ul data-revelar class="mx-auto mt-8 grid max-w-[1040px] grid-cols-2 gap-x-6 gap-y-3 md:mt-10 md:flex md:flex-wrap md:justify-center md:gap-x-10">
             @foreach ($confianza as $item)

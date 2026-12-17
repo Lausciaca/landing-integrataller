@@ -23,9 +23,9 @@
         </nav>
 
         <div class="flex items-center gap-2">
-            {{-- Clientes actuales: entran al sistema. Discreto, para no competir con la demo (en pantallas chicas va en el menú) --}}
+            {{-- Clientes actuales: entran al sistema. Discreto, para no competir con la prueba gratis (en pantallas chicas va en el menú) --}}
             <a href="{{ \App\Support\Saas::loginUrl() }}" class="hidden px-3 text-[15px] font-medium text-texto-secundario transition-colors hover:text-azul-800 lg:inline-flex" data-cta="ingresar">Ingresar</a>
-            <a href="{{ route('contacto') }}" class="boton boton-principal !min-h-11 px-4 md:px-5" data-cta="demo">Pedí tu demo</a>
+            <a href="{{ \App\Support\Saas::signupUrl() }}" class="boton boton-principal !min-h-11 px-4 md:px-5" data-cta="registro" data-registro>Probar gratis</a>
 
             <button type="button"
                     data-menu-toggle
@@ -44,7 +44,8 @@
             @foreach ($links as $link)
                 <a href="{{ $link['href'] }}" class="rounded-md px-3 py-3 font-medium text-texto hover:bg-gris-100">{{ $link['label'] }}</a>
             @endforeach
-            <a href="{{ route('contacto') }}" class="rounded-md px-3 py-3 font-medium text-texto hover:bg-gris-100" data-cta="demo">Pedí tu demo</a>
+            <a href="{{ \App\Support\Saas::demoUrl() }}" target="_blank" rel="noopener" class="rounded-md px-3 py-3 font-medium text-texto hover:bg-gris-100" data-cta="demo-publica">Ver la demo</a>
+            <a href="{{ route('contacto') }}" class="rounded-md px-3 py-3 font-medium text-texto hover:bg-gris-100" data-cta="demo">Pedí una demo guiada</a>
             <a href="{{ \App\Support\Saas::loginUrl() }}" class="mt-2 rounded-md border-t border-borde px-3 py-3 font-medium text-texto-secundario hover:bg-gris-100" data-cta="ingresar">Ingresar</a>
         </nav>
     </div>

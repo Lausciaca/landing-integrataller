@@ -8,8 +8,9 @@ use Throwable;
 
 /**
  * Launch promo (config `landing.promo`): a lifetime discount for whoever signs
- * up before the deadline, read in the app timezone (Argentina). The percentage
- * is the Pro plan's discount in the SaaS, so every badge matches the prices;
+ * up until the deadline (inclusive), read in the app timezone (Argentina). Each
+ * plan has its own percentage in the SaaS (Pro 40, Corporation 50), so the
+ * general badge says "Hasta 50%" and each price card shows its own;
  * `landing.promo.descuento_pct` is only the fallback when the SaaS has no data.
  * Once the deadline passes the promo and its countdown stop showing.
  */
@@ -43,12 +44,63 @@ final class Promo
         return $pct > 0 ? rtrim(rtrim(number_format($pct, 2, ',', ''), '0'), ',') : null;
     }
 
-    /** "50% de descuento de por vida", or null when the promo is over or has no discount. */
+    /**
+     * Descuento de cada plan (Pro 40, Corporation 50) según el SaaS. Sin
+     * datos del SaaS, el de respaldo para todos.
+     *
+     * @return list<float>
+     */
+    public static function porcentajes(): array
+    {
+        $datos = app(PlanesPublicos::class)->datos();
+        $pcts = array_values(array_filter([
+            $datos['pro']['descuento_pct'] ?? null,
+            $datos['corporation']['descuento_pct'] ?? null,
+        ], fn ($pct) => $pct > 0));
+
+        return $pcts ?: array_filter([(float) config('landing.promo.descuento_pct', 0)]);
+    }
+
+    /** "50": el mayor descuento entre los planes. */
+    public static function porcentajeMaximo(): ?string
+    {
+        $pcts = self::porcentajes();
+
+        return $pcts ? self::porcentaje(max($pcts)) : null;
+    }
+
+    /**
+     * Con un porcentaje, el de ese plan: "40% de descuento de por vida". Sin
+     * él, el general: "Hasta 50% de descuento de por vida" (o "40% …" si
+     * todos los planes tienen el mismo). Null si la promo terminó.
+     */
     public static function texto(?float $pct = null): ?string
     {
-        $porcentaje = self::porcentaje($pct);
+        if (! self::activa()) {
+            return null;
+        }
+        if ($pct !== null) {
+            $porcentaje = self::porcentaje($pct);
 
-        return self::activa() && $porcentaje !== null ? "{$porcentaje}% de descuento de por vida" : null;
+            return $porcentaje !== null ? "{$porcentaje}% de descuento de por vida" : null;
+        }
+
+        $pcts = array_unique(self::porcentajes());
+        $maximo = self::porcentajeMaximo();
+        if ($maximo === null) {
+            return null;
+        }
+
+        // Sin datos del SaaS el respaldo es el tope ("hasta"), como cuando los planes difieren.
+        return count($pcts) > 1 || app(PlanesPublicos::class)->datos() === null
+            ? "Hasta {$maximo}% de descuento de por vida"
+            : "{$maximo}% de descuento de por vida";
+    }
+
+    /** "31/12" */
+    public static function fechaCorta(): ?string
+    {
+        return self::hasta()?->format('d/m');
     }
 
     /** "31 de diciembre de 2026" */

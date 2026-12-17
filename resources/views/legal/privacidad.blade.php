@@ -6,7 +6,7 @@
 
 @section('content')
     <x-page-header eyebrow="Legal" title="Política de Privacidad">
-        <p class="t-cuerpo-chico mt-4 text-texto-secundario">Última actualización: {{ date('d/m/Y') }}</p>
+        <p class="t-cuerpo-chico mt-4 text-texto-secundario">Última actualización: 17/12/2026</p>
     </x-page-header>
 
     <section class="seccion bg-white">
@@ -16,8 +16,7 @@
                     <h2 class="t-titulo-3">1. Introducción</h2>
                     <p class="mt-2">
                         En IntegraTaller cuidamos la información de tu taller y de tus clientes. Esta Política de
-                        Privacidad describe qué datos recolectamos, para qué los usamos y cómo los protegemos. Es un
-                        texto base editable que debe ser revisado por un profesional legal antes de su publicación.
+                        Privacidad describe qué datos recolectamos, para qué los usamos y cómo los protegemos.
                     </p>
                 </div>
 
@@ -70,11 +69,13 @@
                     <ul class="mt-2 list-disc space-y-1 pl-5">
                         <li><span class="font-medium">Microsoft Clarity</span>: mapas de calor y grabaciones anónimas de la navegación para mejorar el sitio.</li>
                         <li><span class="font-medium">Google Analytics</span>: estadísticas de visitas.</li>
-                        <li><span class="font-medium">Meta (Facebook e Instagram)</span>: medir el resultado de nuestros anuncios. Si pedís una demo o te suscribís, le enviamos a Meta tu email y teléfono cifrados (hash) para atribuir la conversión.</li>
+                        <li><span class="font-medium">Meta (Facebook e Instagram)</span>: medir el resultado de nuestros anuncios. Si pedís una demo, entrás al taller de ejemplo, te registrás o pagás tu plan, le enviamos a Meta ese evento y, cuando corresponde, tu email, teléfono y nombre cifrados (hash) para atribuir la conversión. Nunca le enviamos datos de tu taller ni de tus clientes.</li>
                         <li><span class="font-medium">Google Ads</span>: saber si un anuncio de Google terminó en un pedido de demo. No le enviamos tus datos de contacto.</li>
                     </ul>
                     <p class="mt-2">
                         Podés cambiar tu elección cuando quieras desde el enlace «Cookies» al pie de cada página.
+                        Además, al registrarte guardamos de qué campaña o anuncio llegaste (los parámetros UTM y el
+                        identificador de clic del enlace) para saber qué anuncios funcionan.
                     </p>
                 </div>
             </div>
@@ -90,7 +91,7 @@
             'name' => 'Política de Privacidad — IntegraTaller',
             'url' => route('privacidad'),
             'inLanguage' => 'es-AR',
-            'dateModified' => now()->toAtomString(),
+            'dateModified' => '2026-12-17',
         ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) !!}
     </script>
 @endpush

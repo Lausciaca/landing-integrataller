@@ -41,7 +41,7 @@
         </div>
     </section>
 
-    <x-cierre title="¿Preferís ver el sistema primero?" text="Te mostramos cómo funciona con el trabajo de tu taller." />
+    <x-cierre title="¿Preferís ver el sistema primero?" text="Entrá al taller de ejemplo o probalo con el tuyo, 14 días gratis y sin tarjeta." />
 @endsection
 
 @push('head')

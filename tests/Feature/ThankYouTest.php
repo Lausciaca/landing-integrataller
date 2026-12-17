@@ -52,8 +52,8 @@ class ThankYouTest extends TestCase
             ->assertSee($this->wa('Hola, soy Juan Pérez. Acabo de pedir una demo de IntegraTaller. Tengo 2 sucursales.'), false)
             ->assertSee('Te escribimos en menos de 2 horas, de lunes a sábado de 9 a 19.')
             ->assertSee('Mientras tanto, podés empezar ya.')
-            ->assertSee('tenés 50% de descuento de por vida.')
-            ->assertDontSee('gratis')
+            ->assertSee('inclusive, tenés hasta 50% de descuento de por vida.')
+            ->assertSee('14 días gratis y sin tarjeta')
             ->assertSee('href="https://app.integrataller.test/auth/google/redirect"', false)
             ->assertDontSee('Elegí el horario de tu demo');
     }

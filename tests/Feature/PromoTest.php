@@ -31,7 +31,7 @@ class PromoTest extends TestCase
 
         $html = $this->get('/')->assertOk()->getContent();
 
-        $this->assertStringContainsString('<span class="oferta mt-2 flex w-fit md:mt-3">50% de descuento de por vida</span>', $html);
+        $this->assertStringContainsString('<span class="oferta mt-2 flex w-fit md:mt-3">Hasta 50% de descuento de por vida</span>', $html);
         $this->assertStringContainsString('data-hasta="2026-12-31T23:59:59-03:00"', $html);
         $this->assertStringContainsString('La promo termina el 31 de diciembre de 2026.', $html);
         // Valores del servidor, para que se vea bien aunque el JS no cargue.

@@ -81,15 +81,50 @@ class PreciosTest extends TestCase
     public function test_corporation_y_transferencia_se_muestran_si_el_saas_los_informa(): void
     {
         $this->saasResponde(
-            [$this->pro(), $this->pro(['nombre' => 'Corporation', 'precio' => 200000, 'precio_final' => 120000, 'ia' => true, 'ia_consultas' => 2000])],
+            [$this->pro(), $this->pro(['nombre' => 'Corporation', 'precio' => 200000, 'descuento_pct' => 50, 'precio_final' => 100000, 'ia' => true, 'ia_consultas' => 2000])],
             ['transferencia_descuento_pct' => 10],
         );
 
         $this->get('/')->assertOk()
             ->assertSee('Plan Corporation')
-            ->assertSee('Para redes de sucursales que quieren sumar inteligencia artificial.')
+            ->assertSee('Para el taller que quiere sumar inteligencia artificial, con una o varias sucursales.')
+            ->assertDontSee('redes de sucursales')
             ->assertSee('2.000 consultas de IA por mes')
             ->assertSee('10% menos pagando por transferencia');
+    }
+
+    public function test_campania_pro_60000_con_40_y_corporation_75000_con_50_de_por_vida(): void
+    {
+        config(['landing.promo.hasta' => '2026-12-31 23:59:59']);
+        $this->travelTo(\Carbon\CarbonImmutable::parse('2026-12-20 10:00', 'America/Argentina/Buenos_Aires'));
+        $this->saasResponde([
+            $this->pro(['precio' => 100000, 'descuento_pct' => 40, 'precio_final' => 60000, 'precio_anual' => 600000]),
+            $this->pro(['nombre' => 'Corporation', 'precio' => 150000, 'descuento_pct' => 50, 'precio_final' => 75000, 'precio_anual' => 750000, 'ia' => true, 'ia_consultas' => 1000]),
+        ], ['prueba_dias' => 14]);
+
+        $html = $this->get('/')->assertOk()->getContent();
+        $pesos = fn (int $n) => "$\u{00A0}".number_format($n, 0, ',', '.');
+
+        // General: "hasta 50%"; cada tarjeta, el suyo.
+        $this->assertStringContainsString('>Hasta 50% de descuento de por vida</span>', $html);
+        $this->assertStringContainsString('<span class="oferta">40% de descuento de por vida</span>', $html);
+        $this->assertStringContainsString('<span class="oferta">50% de descuento de por vida</span>', $html);
+        $this->assertStringContainsString($pesos(60000), $html);
+        $this->assertStringContainsString($pesos(75000), $html);
+        $this->assertStringContainsString('Ahorrás '.$pesos(40000).' por mes', $html);
+        $this->assertStringContainsString('Ahorrás '.$pesos(75000).' por mes', $html);
+        // La fecha límite cuenta el registro, no el pago.
+        $this->assertStringContainsString('Registrate hasta el 31 de diciembre de 2026 inclusive</span> y el descuento queda en tu cuenta para siempre: 40% en el plan Pro y 50% en el plan Corporation.', $html);
+        $this->assertStringContainsString('Vale aunque tu primer pago sea en enero', $html);
+        // Preguntas frecuentes coherentes con las tarjetas.
+        $this->assertStringContainsString('El plan Pro sale '.$pesos(60000).' por mes, final, con 40% de descuento de por vida (lista: '.$pesos(100000).').', $html);
+        $this->assertStringContainsString('El plan Corporation, con IA, sale '.$pesos(75000).' por mes, final, con 50% de descuento de por vida (lista: '.$pesos(150000).').', $html);
+        $this->assertStringContainsString('el plan Pro sale '.$pesos(600000).' por año', $html);
+        $this->assertStringContainsString('el plan Corporation sale '.$pesos(750000).' por año', $html);
+        $this->assertStringContainsString('el descuento queda guardado en tu cuenta para siempre: 40% en el plan Pro y 50% en el plan Corporation.', $html);
+        // Las dos tarjetas llevan a la prueba gratis.
+        $this->assertSame(0, substr_count($html, 'Empezá ahora'));
+        $this->assertStringContainsString('En la prueba gratis también usás la IA.', $html);
     }
 
     public function test_sin_saas_ni_respaldo_la_home_carga_sin_precios(): void

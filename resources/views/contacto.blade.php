@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('title', 'Pedí tu demo | IntegraTaller')
-@section('meta_description', 'Contanos sobre tu taller y coordinamos una demo de IntegraTaller: órdenes, clientes y finanzas de todas tus sucursales en un solo sistema.')
+@section('meta_description', 'Contanos sobre tu taller y coordinamos una demo de IntegraTaller: órdenes, clientes y finanzas de tu taller en un solo sistema.')
 @section('canonical', route('contacto'))
 
 @section('content')
@@ -17,7 +17,7 @@
                 @endif
 
                 <ul class="mt-8 space-y-3">
-                    @foreach (['Te mostramos órdenes, clientes, caja y sucursales.', 'Respondemos tus dudas sobre tu caso.', 'Te pasamos el precio para tu taller.'] as $item)
+                    @foreach (['Te mostramos órdenes, clientes, caja y sucursales.', 'Respondemos tus dudas sobre tu caso.', 'Te ayudamos a elegir el plan para tu taller.'] as $item)
                         <li class="flex items-start gap-3">
                             <x-icon name="check" class="mt-0.5 h-5 w-5 shrink-0 text-exito" />
                             <span>{{ $item }}</span>

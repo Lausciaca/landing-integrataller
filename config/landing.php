@@ -50,10 +50,10 @@ return [
     'pricing_fallback' => [],
 
     /*
-    | Promo de lanzamiento: descuento de por vida para quien se suma antes de
-    | la fecha límite (hora de Argentina). El porcentaje es el descuento del
-    | plan Pro en el SaaS; descuento_pct es solo el respaldo si el SaaS no
-    | responde. Pasada la fecha, la promo y su cuenta regresiva dejan de
+    | Promo de lanzamiento: descuento de por vida para quien se registra hasta
+    | la fecha límite inclusive (hora de Argentina). Cada plan trae su
+    | porcentaje del SaaS (Pro 40, Corporation 50); descuento_pct es solo el
+    | respaldo ("hasta 50%") si el SaaS no responde. Pasada la fecha, la promo y su cuenta regresiva dejan de
     | mostrarse solas.
     */
     'promo' => [
@@ -91,9 +91,11 @@ return [
             'pagos' => 'Por MercadoPago, con tarjeta de crédito, de débito o dinero en cuenta. Desde el sistema activás el débito automático (mensual o anual) o pagás el mes o el año de una vez. Si preferís pagar por transferencia, escribinos.',
             // TODO-CONFIRMAR: ¿hay contrato o permanencia mínima?
             'permanencia' => 'No. Pagás mes a mes y cancelás cuando quieras.',
-            // TODO-CONFIRMAR: condiciones del descuento de por vida (¿se pierde si das de baja la cuenta y volvés?).
-            // :pct y :fecha se completan con config('landing.promo').
-            'promo' => 'Si te registrás antes del :fecha, pagás tu plan con :pct% de descuento de por vida: no es por unos meses, el descuento queda en tu cuenta mientras sigas usando IntegraTaller.',
+            // Verificado en el SaaS: el alta congela el descuento de cada plan en la cuenta del taller
+            // (tenants.descuentos_congelados) y se aplica a cada cobro, también después del 31/12.
+            // Si deja de pagar, la cuenta queda en solo lectura (no se borra) y al reactivarla conserva el descuento.
+            // :fecha = fecha límite y :detalle = descuento por plan ("40% en el plan Pro y 50% en el plan Corporation").
+            'promo' => 'Si te registrás hasta el :fecha inclusive, el descuento queda guardado en tu cuenta para siempre: :detalle. Vale aunque tu primer pago sea después de esa fecha (por ejemplo, en enero, cuando termina tu prueba gratis). No es por unos meses: lo conservás mientras uses IntegraTaller, aunque cambies de plan.',
             // TODO-CONFIRMAR: el dueño todavía no definió si el sistema emite factura electrónica de ARCA.
             'arca' => 'Escribinos por WhatsApp y te contamos cómo encaja la facturación de tu taller con IntegraTaller.',
             // TODO-CONFIRMAR: política de respaldos y de entrega de datos al darse de baja.

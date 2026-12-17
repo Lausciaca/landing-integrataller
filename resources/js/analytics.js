@@ -282,19 +282,19 @@ function cookie(name) {
 }
 
 // Para que Meta una lo que mide el SaaS por Conversions API (demo, registro y pago) con el anuncio:
-// el fbclid de la visita y, con consentimiento de marketing, las cookies _fbp y _fbc del píxel
-// (y mc=1, que le dice al SaaS que hay consentimiento). Se arma al hacer clic, porque el
-// consentimiento puede llegar después de cargar la página.
+// el fbclid de la visita (el SaaS lo guarda como atribución) y el consentimiento de cookies
+// publicitarias: mc=1 con las cookies _fbp y _fbc del píxel, o mc=0, y entonces el SaaS no le manda
+// nada a Meta. Se arma al hacer clic, porque el consentimiento puede llegar después de cargar la página.
 function addMetaClick(link, extra = {}) {
     if (!link?.href) return;
     try {
         const url = new URL(link.href);
-        const values = { ...extra, fbclid: attribution.fbclid };
+        const values = { ...extra, fbclid: attribution.fbclid, mc: consent?.marketing ? '1' : '0' };
         if (consent?.marketing) {
-            values.mc = '1';
             values.fbp = cookie('_fbp');
             values.fbc = cookie('_fbc');
         }
+        ['fbp', 'fbc'].forEach((key) => url.searchParams.delete(key));
         Object.entries(values).forEach(([key, value]) => {
             if (value) url.searchParams.set(key, value);
         });
@@ -311,11 +311,12 @@ function initTracking() {
         input.value = JSON.stringify(attribution);
     });
 
-    // "Probar gratis": el alta del SaaS recibe los UTM de la visita para no perder la atribución.
-    document.querySelectorAll('a[data-registro]').forEach((link) => {
+    // "Probar gratis" y "Ver la demo": el SaaS recibe los UTM de la visita (y el fbclid, al hacer clic)
+    // para guardar en el taller de qué anuncio vino, aunque pase primero por la demo.
+    document.querySelectorAll('a[data-registro], a[data-cta="demo-publica"]').forEach((link) => {
         try {
             const url = new URL(link.href);
-            ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content'].forEach((key) => {
+            UTM_KEYS.forEach((key) => {
                 if (attribution[key]) url.searchParams.set(key, attribution[key]);
             });
             link.href = url.toString();
