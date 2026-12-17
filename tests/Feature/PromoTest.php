@@ -51,7 +51,7 @@ class PromoTest extends TestCase
         $this->get('/')->assertOk()
             ->assertDontSee('de por vida')
             ->assertDontSee('data-cuenta-regresiva', false)
-            ->assertSee('data-registro>Empezá ahora</a>', false);
+            ->assertSee('data-registro>Probar gratis</a>', false);
         $this->get('/contacto')->assertOk()->assertDontSee('de por vida')->assertDontSee('data-cuenta-regresiva', false);
     }
 }

@@ -77,14 +77,16 @@ class LandingTest extends TestCase
             ->assertSee('Para talleres con varias sucursales o equipos de 4 o más')
             ->assertSee('50% de descuento de por vida')
             ->assertSee('data-cuenta-regresiva', false)
-            ->assertDontSee('gratis')
+            ->assertSee('14 días gratis, sin tarjeta')
             ->assertSee('data-demo-dialog', false)
             ->assertDontSee('cotizador')
             ->getContent();
 
-        // Portada: la demo sigue siendo el principal; el alta es el segundo botón y "Ver cómo funciona" pasa a enlace.
-        $this->assertStringContainsString('class="boton boton-claro" data-cta="demo">Pedí tu demo</a>', $html);
-        $this->assertStringContainsString('href="https://app.integrataller.com/auth/google/redirect" class="boton boton-borde-claro" data-cta="registro" data-registro>Empezá ahora</a>', $html);
+        // Portada: la prueba gratis arriba de todo; "Probar gratis" es el principal y "Ver la demo" (taller de ejemplo) el segundo.
+        $this->assertTrue(strpos($html, '14 días gratis, sin tarjeta') < strpos($html, '<h1'));
+        $this->assertSame(2, substr_count($html, 'href="https://app.integrataller.com/auth/google/redirect" class="boton boton-claro" data-cta="registro" data-registro>Probar gratis</a>'));
+        $this->assertSame(2, substr_count($html, 'href="https://app.integrataller.com/demo" target="_blank" rel="noopener" class="boton boton-borde-claro" data-cta="demo-publica">Ver la demo</a>'));
+        $this->assertStringContainsString('class="boton boton-principal mt-10 w-full sm:w-auto md:mt-12" data-cta="registro" data-registro>Probar gratis</a>', $html);
         $this->assertStringContainsString('>Ver cómo funciona</a>', $html);
         $this->assertStringNotContainsString('class="boton boton-borde-claro">Ver cómo funciona', $html);
         // Clientes actuales: "Ingresar" en el encabezado y en el menú del celular.

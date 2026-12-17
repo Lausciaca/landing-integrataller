@@ -75,8 +75,20 @@ return [
         // TODO-CONFIRMAR: "Sin permanencia" (va debajo de los botones de la portada y del cierre; en precios va pricing_trust_line).
         'risk_reversal' => 'Empezás al instante con tu cuenta de Google. Sin permanencia.',
 
+        // Paso 3 de "Cómo empezar".
+        // TODO-CONFIRMAR: ¿24 h corridas o hábiles? ¿la planilla llega por WhatsApp?
+        'preparacion_paso' => 'Nos mandás tu planilla de clientes y vehículos y en 24 h te dejamos el sistema listo para que tu equipo empiece a trabajar.',
+
         // Preguntas frecuentes que dependen de definiciones del dueño.
         'faq' => [
+            // Verificado en el SaaS: prueba sin tarjeta en el plan Trial; vencida sin pago queda en solo lectura y no se borra nada.
+            // :dias = prueba_dias de /api/planes-publicos.
+            'prueba' => 'Son :dias días con todo el sistema y sin tarjeta: entrás con tu cuenta de Google y empezás al instante. Si al terminar no pagás, tu cuenta queda en solo lectura: no se borra nada y la reactivás cuando pagás.',
+            // TODO-CONFIRMAR: límite de la preparación inicial (1.000 filas) y si las 24 h son hábiles.
+            'preparacion' => 'Nos mandás tu planilla de clientes y vehículos (de Excel o exportada de tu sistema actual) y en 24 h te la dejamos cargada, junto con tus sucursales, tu equipo y los servicios que hacés. Incluye hasta 1.000 filas de la planilla; si tenés más, el resto lo subís vos con la planilla modelo, desde el mismo sistema.',
+            // Verificado en el SaaS (Mi plan): débito automático mensual o anual, pago del mes o del año por MercadoPago.
+            // TODO-CONFIRMAR: ¿se acepta transferencia?
+            'pagos' => 'Por MercadoPago, con tarjeta de crédito, de débito o dinero en cuenta. Desde el sistema activás el débito automático (mensual o anual) o pagás el mes o el año de una vez. Si preferís pagar por transferencia, escribinos.',
             // TODO-CONFIRMAR: ¿hay contrato o permanencia mínima?
             'permanencia' => 'No. Pagás mes a mes y cancelás cuando quieras.',
             // TODO-CONFIRMAR: condiciones del descuento de por vida (¿se pierde si das de baja la cuenta y volvés?).
@@ -94,12 +106,14 @@ return [
     ],
 
     /*
-    | Video de "Cómo funciona": un .mp4 propio o un enlace de YouTube. Vacío =
-    | no se muestra. El póster es la imagen que se ve antes de reproducir.
+    | Video de "Cómo funciona": un .mp4 propio (ruta en public/ o URL) o un
+    | enlace de YouTube. El póster es la imagen que se ve antes de reproducir.
     */
-    // TODO-CONFIRMAR: falta grabar el video del recorrido.
-    'video_url' => env('LANDING_VIDEO_URL'),
-    'video_poster' => env('LANDING_VIDEO_POSTER', 'img/producto/panel-sucursales-escritorio.webp'),
+    // Recorrido grabado en el taller de ejemplo público (app.integrataller.com/demo, datos ficticios).
+    // Con LANDING_VIDEO_URL vacío (como en .env viejos) queda el recorrido propio con su póster.
+    'video_url' => env('LANDING_VIDEO_URL') ?: 'video/como-funciona.mp4',
+    'video_poster' => filled(env('LANDING_VIDEO_URL')) ? env('LANDING_VIDEO_POSTER') : 'video/como-funciona.jpg',
+    'video_title' => env('LANDING_VIDEO_TITLE', 'Mirá cómo funciona en poco más de un minuto'),
 
     /*
     | Testimonios de la home. Solo datos reales y aprobados por el cliente.

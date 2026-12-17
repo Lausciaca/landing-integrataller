@@ -214,8 +214,13 @@ function applyConsent() {
     }
 }
 
+// Eventos estándar de Meta; el resto (SuscripcionNewsletter) va como evento personalizado.
+const META_STANDARD = new Set(['PageView', 'ViewContent', 'Lead', 'Contact', 'InitiateCheckout', 'CompleteRegistration', 'StartTrial', 'Subscribe']);
+
 function reportConversion(metaEvent, gaEvent, eventId) {
-    if (consent?.marketing && window.fbq && metaEvent) window.fbq('track', metaEvent, {}, { eventID: eventId });
+    if (consent?.marketing && window.fbq && metaEvent) {
+        window.fbq(META_STANDARD.has(metaEvent) ? 'track' : 'trackCustom', metaEvent, {}, { eventID: eventId });
+    }
     if (consent?.analytics && gtagIds.has(tags.ga4) && gaEvent) window.gtag('event', gaEvent, { send_to: tags.ga4 });
     // Google Ads: solo el pedido de demo cuenta como conversión
     if (consent?.marketing && gtagIds.has(tags.gads) && gaEvent === 'generate_lead' && config.gadsLeadLabel) {
@@ -271,6 +276,34 @@ function initBanner() {
 
 /* ---------- Eventos de la página ---------- */
 
+function cookie(name) {
+    const match = document.cookie.match(new RegExp(`(?:^|; )${name}=([^;]*)`));
+    return match ? decodeURIComponent(match[1]) : null;
+}
+
+// Para que Meta una lo que mide el SaaS por Conversions API (demo, registro y pago) con el anuncio:
+// el fbclid de la visita y, con consentimiento de marketing, las cookies _fbp y _fbc del píxel
+// (y mc=1, que le dice al SaaS que hay consentimiento). Se arma al hacer clic, porque el
+// consentimiento puede llegar después de cargar la página.
+function addMetaClick(link, extra = {}) {
+    if (!link?.href) return;
+    try {
+        const url = new URL(link.href);
+        const values = { ...extra, fbclid: attribution.fbclid };
+        if (consent?.marketing) {
+            values.mc = '1';
+            values.fbp = cookie('_fbp');
+            values.fbc = cookie('_fbc');
+        }
+        Object.entries(values).forEach(([key, value]) => {
+            if (value) url.searchParams.set(key, value);
+        });
+        link.href = url.toString();
+    } catch {
+        // URL inválida: el enlace queda como está.
+    }
+}
+
 function initTracking() {
     send('pageview');
 
@@ -278,7 +311,7 @@ function initTracking() {
         input.value = JSON.stringify(attribution);
     });
 
-    // "Empezá ahora": el alta del SaaS recibe los UTM de la visita para no perder la atribución.
+    // "Probar gratis": el alta del SaaS recibe los UTM de la visita para no perder la atribución.
     document.querySelectorAll('a[data-registro]').forEach((link) => {
         try {
             const url = new URL(link.href);
@@ -303,9 +336,18 @@ function initTracking() {
             reportConversion('Contact', 'contact', eventId);
         } else if (target.closest('[data-registro]')) {
             // Alta autogestionada: InitiateCheckout en Meta y begin_checkout en GA4, con consentimiento.
+            addMetaClick(target.closest('[data-registro]'));
             const eventId = uuid();
-            send('signup_click', { l: text || 'Empezá ahora', e: eventId });
+            send('signup_click', { l: text || 'Probar gratis', e: eventId });
             reportConversion('InitiateCheckout', 'begin_checkout', eventId);
+        } else if (target.closest('[data-cta="demo-publica"]')) {
+            // Taller de ejemplo del SaaS: ViewContent en el píxel y, con el mismo event_id, en la
+            // Conversions API del SaaS al entrar a /demo (Meta deduplica).
+            const link = target.closest('[data-cta="demo-publica"]');
+            const eventId = uuid();
+            addMetaClick(link, { eid: eventId });
+            send('cta_click', { l: `demo-publica: ${text}`.slice(0, 150) });
+            reportConversion('ViewContent', 'view_item', eventId);
         } else if (target.closest('[data-cta]')) {
             const cta = target.closest('[data-cta]');
             send('cta_click', { l: `${cta.dataset.cta}: ${text}`.slice(0, 150) });

@@ -1,13 +1,16 @@
 @extends('layouts.app')
 
 @section('title', 'IntegraTaller | Tu taller, en orden.')
-@section('meta_description', 'Órdenes de trabajo, clientes y finanzas de todas tus sucursales en un solo sistema. Para talleres mecánicos y de estética vehicular. Pedí tu demo.')
+@section('meta_description', 'Órdenes de trabajo, clientes y finanzas de todas tus sucursales en un solo sistema. Para talleres mecánicos y de estética vehicular. Probalo 14 días gratis, sin tarjeta.')
 
 @php
     use App\Support\Promo;
 
     $precios = app(\App\Services\PlanesPublicos::class)->datos();
     $promo = Promo::texto();
+    // Días de la prueba gratis del SaaS (plan Trial); 14 si el SaaS no responde.
+    $diasPrueba = ($precios['prueba_dias'] ?? 0) ?: 14;
+    $pesos = fn ($monto) => \App\Services\PlanesPublicos::pesos($monto);
 
     $questions = [
         ['q' => '¿En qué quedó la Hilux que entró el lunes?', 'today' => 'Hoy: preguntás en el taller.'],
@@ -37,29 +40,34 @@
         'presupuestos' => ['icon' => 'send', 'name' => 'Presupuestos por WhatsApp', 'text' => 'Armás el presupuesto y se lo mandás con un toque: le llega el link al PDF. Cuando te dice que sí, lo aprobás y queda listo para cobrar.'],
     ];
 
+    // Rubros del alta del SaaS (Tenant::RUBROS): cada uno arranca con sus servicios típicos cargados.
     $steps = [
-        ['title' => 'Pedí tu demo', 'text' => 'Contanos cómo trabaja tu taller y te mostramos el sistema con tus necesidades en mente.'],
-        ['title' => 'Cargamos tus datos con vos', 'text' => 'Te acompañamos a cargar sucursales, equipo, clientes y servicios.'],
-        ['title' => 'Tu equipo empieza a trabajar', 'text' => 'Cada persona entra con su usuario y las órdenes empiezan a quedar registradas.'],
+        ['title' => 'Creá tu cuenta', 'text' => 'Entrás con tu cuenta de Google y arrancás tus '.$diasPrueba.' días gratis al instante. Sin tarjeta.'],
+        ['title' => 'Elegí tu rubro', 'text' => 'Mecánica, chapa y pintura o detailing: el sistema arranca con los servicios típicos de tu taller ya cargados.'],
+        ['title' => 'Preparación inicial en 24 h', 'text' => config('landing.copy.preparacion_paso')],
     ];
 
     $faqs = [
-        ['q' => '¿Qué voy a ver en la demo?', 'a' => 'Un recorrido por órdenes de trabajo, clientes, caja y sucursales, pensado según cómo trabaja tu taller.'],
+        ['q' => '¿Cómo funciona la prueba gratis?', 'a' => strtr(config('landing.copy.faq.prueba'), [':dias' => $diasPrueba])],
         ['q' => '¿Sirve para talleres de estética vehicular?', 'a' => 'Sí. IntegraTaller sirve para talleres mecánicos y para lavado, detailing, pintura, polarizado y ploteo.'],
         ['q' => '¿Tengo que instalar algo?', 'a' => 'No. Funciona en la nube: entrás desde la computadora, la tablet o el celular, desde cualquier lugar.'],
         ['q' => '¿Puedo usarlo con varias sucursales?', 'a' => 'Sí. Cada sucursal tiene su información, y vos podés ver todas juntas o una por una.'],
         $precios
-            ? ['q' => '¿Cuánto cuesta?', 'a' => 'El plan '.$precios['pro']['nombre'].' sale '.\App\Services\PlanesPublicos::pesos($precios['pro']['precio_final']).' por mes, final'.($precios['pro']['descuento_pct'] > 0 ? ($promo ? ', con el '.$promo.' si te sumás antes del '.Promo::fecha() : ', con descuento').' (lista: '.\App\Services\PlanesPublicos::pesos($precios['pro']['precio']).')' : '').'. Es un precio fijo: incluye todas tus sucursales y todo tu equipo, sin costo extra.', 'precios' => true]
+            ? ['q' => '¿Cuánto cuesta?', 'a' => 'El plan '.$precios['pro']['nombre'].' sale '.$pesos($precios['pro']['precio_final']).' por mes, final'.($precios['pro']['descuento_pct'] > 0 ? ($promo ? ', con el '.$promo.' si te sumás antes del '.Promo::fecha() : ', con descuento').' (lista: '.$pesos($precios['pro']['precio']).')' : '').'. Es un precio fijo: incluye todas tus sucursales y todo tu equipo, sin costo extra.', 'precios' => true]
             : ['q' => '¿Cuánto cuesta?', 'a' => 'Depende de la cantidad de sucursales y personas.'.($promo ? ' Si te sumás antes del '.Promo::fecha().', tenés '.$promo.'.' : '').' Escribinos y te pasamos el precio exacto para tu taller.', 'whatsapp' => true],
+        ['q' => '¿Puedo pagar el año por adelantado?', 'a' => 'Sí. Pagás 10 meses y usás 12'.($precios
+            ? ': el plan '.$precios['pro']['nombre'].' sale '.$pesos($precios['pro']['precio_anual']).' por año, en vez de '.$pesos($precios['pro']['precio_final'] * 12).'.'
+            : '.').' Lo pagás de una vez por MercadoPago (también en cuotas con tarjeta) o con débito automático anual.'],
+        ['q' => '¿Cómo puedo pagar?', 'a' => config('landing.copy.faq.pagos'), 'whatsapp' => true],
         $promo
             ? ['q' => '¿Cómo funciona el descuento de por vida?', 'a' => strtr(config('landing.copy.faq.promo'), [':fecha' => Promo::fecha(), ':pct' => Promo::porcentaje()])]
             : null,
         ['q' => '¿Tengo que firmar un contrato o hay permanencia?', 'a' => config('landing.copy.faq.permanencia')],
-        ['q' => 'Tengo todo en Excel o en otro sistema, ¿cómo paso mis datos?', 'a' => 'Te acompañamos en la carga: sucursales, equipo, clientes y servicios, como contamos en "Cómo empezar". No arrancás de cero solo.'],
+        ['q' => '¿Qué incluye la preparación inicial?', 'a' => config('landing.copy.faq.preparacion')],
         ['q' => '¿Emite factura electrónica de ARCA?', 'a' => config('landing.copy.faq.arca'), 'whatsapp' => true],
         ['q' => '¿Qué pasa con mis datos? ¿Puedo exportarlos?', 'a' => config('landing.copy.faq.datos')],
         ['q' => '¿Qué pasa si se corta internet?', 'a' => config('landing.copy.faq.internet')],
-        ['q' => '¿Puedo recibir consejos aunque todavía no quiera una demo?', 'a' => 'Sí. Suscribite a la guía mensual al pie de esta página: confirmás tu email y te das de baja cuando quieras.'],
+        ['q' => '¿Puedo recibir consejos aunque todavía no quiera probarlo?', 'a' => 'Sí. Suscribite a la guía mensual al pie de esta página: confirmás tu email y te das de baja cuando quieras.'],
     ];
     $faqs = array_values(array_filter($faqs));
     $riesgo = config('landing.copy.risk_reversal');
@@ -72,6 +80,10 @@
             {{-- Para quién es, la oferta y el botón tienen que verse sin desplazar, también en el navegador de Instagram;
                  por eso en el celular la descripción pasa debajo de los botones --}}
             <div class="portada-entrada flex flex-col">
+                <p class="oferta-prueba mb-4 md:mb-5">
+                    <x-icon name="check" class="h-4 w-4 shrink-0 text-celeste-700" />
+                    {{ $diasPrueba }} días gratis, sin tarjeta
+                </p>
                 <p class="t-cuerpo-chico font-medium text-celeste-400 md:text-[15px]">
                     Para talleres con varias sucursales o equipos de 4 o más
                     @if ($promo)
@@ -84,8 +96,8 @@
                 </p>
                 <div class="mt-5 md:mt-9">
                     <div class="flex flex-col gap-3 sm:flex-row">
-                        <a href="{{ route('contacto') }}" class="boton boton-claro" data-cta="demo">Pedí tu demo</a>
-                        <a href="{{ \App\Support\Saas::signupUrl() }}" class="boton boton-borde-claro" data-cta="registro" data-registro>Empezá ahora</a>
+                        <a href="{{ \App\Support\Saas::signupUrl() }}" class="boton boton-claro" data-cta="registro" data-registro>Probar gratis</a>
+                        <a href="{{ \App\Support\Saas::demoUrl() }}" target="_blank" rel="noopener" class="boton boton-borde-claro" data-cta="demo-publica">Ver la demo</a>
                     </div>
                     <x-cuenta-regresiva compacto class="mt-3" />
                     {{-- TODO-CONFIRMAR: "Sin permanencia" (texto en config/landing.php, copy.risk_reversal) --}}
@@ -184,7 +196,7 @@
             </div>
 
             @if (filled(config('landing.video_url')))
-                @include('partials.video', ['url' => config('landing.video_url'), 'poster' => config('landing.video_poster')])
+                @include('partials.video', ['url' => config('landing.video_url'), 'poster' => config('landing.video_poster'), 'title' => config('landing.video_title')])
             @endif
         </div>
     </section>
@@ -389,7 +401,7 @@
                     </li>
                 @endforeach
             </ol>
-            <a href="{{ route('contacto') }}" class="boton boton-principal mt-10 w-full sm:w-auto md:mt-12" data-cta="demo">Pedí tu demo</a>
+            <a href="{{ \App\Support\Saas::signupUrl() }}" class="boton boton-principal mt-10 w-full sm:w-auto md:mt-12" data-cta="registro" data-registro>Probar gratis</a>
         </div>
     </section>
 
@@ -397,7 +409,7 @@
     <section id="preguntas" class="seccion bg-gris-50" aria-labelledby="faq-title">
         <div class="contenedor">
             <div class="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
-                <x-section-heading data-revelar id="faq-title" eyebrow="Preguntas frecuentes" title="Antes de ver el sistema." />
+                <x-section-heading data-revelar id="faq-title" eyebrow="Preguntas frecuentes" title="Antes de empezar." />
                 <a href="{{ \App\Support\WhatsApp::url() }}" target="_blank" rel="noopener noreferrer" class="boton boton-secundario w-full shrink-0 sm:w-auto">
                     <x-icon name="whatsapp" class="h-5 w-5" />
                     Cotizá por WhatsApp
@@ -432,10 +444,10 @@
         <div data-revelar class="contenedor relative py-16 md:py-24">
             <p class="t-etiqueta !text-celeste-400">IntegraTaller</p>
             <h2 id="cierre-title" class="t-display mt-4 !text-white">Tu taller, en orden.</h2>
-            <p class="t-cuerpo-grande mt-4 max-w-[36rem] text-azul-100">Todas tus sucursales, un solo sistema. Te mostramos cómo funciona con el trabajo de tu taller.</p>
+            <p class="t-cuerpo-grande mt-4 max-w-[36rem] text-azul-100">Todas tus sucursales, un solo sistema. Probalo {{ $diasPrueba }} días gratis, sin tarjeta.</p>
             <div class="mt-8 flex flex-col gap-3 sm:flex-row">
-                <a href="{{ route('contacto') }}" class="boton boton-claro" data-cta="demo">Pedí tu demo</a>
-                <a href="{{ \App\Support\Saas::signupUrl() }}" class="boton boton-borde-claro" data-cta="registro" data-registro>Empezá ahora</a>
+                <a href="{{ \App\Support\Saas::signupUrl() }}" class="boton boton-claro" data-cta="registro" data-registro>Probar gratis</a>
+                <a href="{{ \App\Support\Saas::demoUrl() }}" target="_blank" rel="noopener" class="boton boton-borde-claro" data-cta="demo-publica">Ver la demo</a>
             </div>
             <p class="t-cuerpo-chico mt-3 text-azul-100">{{ $riesgo }}</p>
             <x-cuenta-regresiva compacto class="mt-2" />

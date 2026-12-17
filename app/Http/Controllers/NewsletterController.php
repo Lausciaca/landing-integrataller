@@ -43,12 +43,13 @@ class NewsletterController extends Controller
             'path' => parse_url(url()->previous(), PHP_URL_PATH) ?: '/',
             'label' => $validated['subscription_source'],
         ]);
-        $meta->send($request, 'CompleteRegistration', $eventId, url()->previous(), [
+        // Evento propio: CompleteRegistration queda para el registro en la app (lo manda el SaaS).
+        $meta->send($request, 'SuscripcionNewsletter', $eventId, url()->previous(), [
             'email' => $email,
             'fbclid' => $attribution['fbclid'],
         ]);
 
-        return $redirect->with('conversion', ['meta' => 'CompleteRegistration', 'ga' => 'sign_up', 'id' => $eventId]);
+        return $redirect->with('conversion', ['meta' => 'SuscripcionNewsletter', 'ga' => 'sign_up', 'id' => $eventId]);
     }
 
     public function pending(): View

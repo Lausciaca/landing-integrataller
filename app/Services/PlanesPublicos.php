@@ -26,7 +26,7 @@ class PlanesPublicos
     /**
      * Precio fijo por plan: sucursales y usuarios no suman.
      *
-     * @return array{pro: array{nombre: string, precio: float, descuento_pct: float, precio_final: float, ia_consultas: int}, corporation: ?array{nombre: string, precio: float, descuento_pct: float, precio_final: float, ia_consultas: int}, prueba_dias: int, transferencia_descuento_pct: float}|null
+     * @return array{pro: array{nombre: string, precio: float, descuento_pct: float, precio_final: float, precio_anual: float, ia_consultas: int}, corporation: ?array{nombre: string, precio: float, descuento_pct: float, precio_final: float, precio_anual: float, ia_consultas: int}, prueba_dias: int, transferencia_descuento_pct: float}|null
      */
     public function datos(): ?array
     {
@@ -97,7 +97,9 @@ class PlanesPublicos
             'nombre' => $plan['nombre'],
             'precio' => $precio,
             'descuento_pct' => $descuento,
-            'precio_final' => is_numeric($plan['precio_final'] ?? null) ? (float) $plan['precio_final'] : round($precio * (1 - $descuento / 100), 2),
+            'precio_final' => $final = is_numeric($plan['precio_final'] ?? null) ? (float) $plan['precio_final'] : round($precio * (1 - $descuento / 100), 2),
+            // Pago anual: 12 meses al precio de 10 (así lo cobra el SaaS).
+            'precio_anual' => is_numeric($plan['precio_anual'] ?? null) && (float) $plan['precio_anual'] > 0 ? (float) $plan['precio_anual'] : round($final * 10, 2),
             'ia_consultas' => max(0, (int) ($plan['ia_consultas'] ?? 0)),
         ];
     }

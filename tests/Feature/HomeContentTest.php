@@ -19,8 +19,11 @@ class HomeContentTest extends TestCase
         $html = $this->get('/')->assertOk()->getContent();
 
         foreach ([
+            '¿Cómo funciona la prueba gratis?',
+            '¿Qué incluye la preparación inicial?',
+            '¿Cómo puedo pagar?',
+            '¿Puedo pagar el año por adelantado?',
             '¿Tengo que firmar un contrato o hay permanencia?',
-            'Tengo todo en Excel o en otro sistema, ¿cómo paso mis datos?',
             '¿Emite factura electrónica de ARCA?',
             '¿Qué pasa con mis datos? ¿Puedo exportarlos?',
             '¿Qué pasa si se corta internet?',
@@ -30,7 +33,12 @@ class HomeContentTest extends TestCase
         }
         $this->assertGreaterThan(8, substr_count($html, '<details data-revelar class="pregunta'));
         $this->assertStringContainsString('pagás tu plan con 50% de descuento de por vida', $html);
-        $this->assertStringNotContainsString('gratis', $html);
+        // Sin datos del SaaS, la prueba es de 14 días y el pago anual se explica sin montos.
+        $this->assertStringContainsString('Son 14 días con todo el sistema y sin tarjeta', $html);
+        $this->assertStringContainsString('Incluye hasta 1.000 filas de la planilla', $html);
+        $this->assertStringContainsString('Por MercadoPago, con tarjeta de crédito, de débito o dinero en cuenta.', $html);
+        $this->assertStringContainsString('Sí. Pagás 10 meses y usás 12. Lo pagás de una vez', $html);
+        $this->assertStringNotContainsString('¿Qué voy a ver en la demo?', $html);
     }
 
     public function test_beneficios_en_plata_y_reversion_de_riesgo(): void
@@ -71,6 +79,18 @@ class HomeContentTest extends TestCase
 
         config(['landing.video_url' => 'https://integrataller.com/video/recorrido.mp4']);
         $this->get('/')->assertSee('preload="none"', false)->assertSee('poster=', false)->assertSee('recorrido.mp4', false);
+    }
+
+    public function test_por_defecto_muestra_el_recorrido_propio(): void
+    {
+        config(['landing.video_url' => 'video/como-funciona.mp4', 'landing.video_poster' => 'video/como-funciona.jpg', 'landing.video_title' => 'Mirá cómo funciona en poco más de un minuto']);
+
+        $this->get('/')->assertOk()
+            ->assertSee('<source src="'.asset('video/como-funciona.mp4').'" type="video/mp4">', false)
+            ->assertSee('poster="'.asset('video/como-funciona.jpg').'"', false)
+            ->assertSee('Mirá cómo funciona en poco más de un minuto');
+        $this->assertFileExists(public_path('video/como-funciona.jpg'));
+        $this->assertLessThan(5 * 1024 * 1024, filesize(public_path('video/como-funciona.mp4')));
     }
 
     public function test_testimonio_muestra_los_datos_nuevos_cuando_estan_cargados(): void

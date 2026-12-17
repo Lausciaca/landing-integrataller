@@ -1,5 +1,5 @@
 {{--
-    Video con carga diferida: un .mp4 propio (preload="none" y póster) o YouTube,
+    Video con carga diferida: un .mp4 propio (preload="none" y póster, sin audio) o YouTube,
     que muestra el póster y recién al tocar carga el reproductor (resources/js/app.js).
     Sin JS, el enlace abre el video en YouTube.
 --}}
@@ -8,6 +8,8 @@
     $poster = filled($poster ?? null) ? (str_starts_with($poster, 'http') ? $poster : asset($poster)) : null;
     preg_match('~(?:youtu\.be/|youtube(?:-nocookie)?\.com/(?:watch\?(?:.*&)?v=|embed/|shorts/))([A-Za-z0-9_-]{11})~', (string) $url, $match);
     $youtube = $match[1] ?? null;
+    // Un .mp4 propio puede venir como ruta dentro de public/ (video/como-funciona.mp4).
+    $src = str_starts_with((string) $url, 'http') ? $url : asset($url);
 @endphp
 
 <div data-revelar class="mx-auto mt-12 max-w-[920px] overflow-hidden rounded-xl bg-azul-900 shadow-3 md:mt-16">
@@ -25,9 +27,13 @@
             </span>
         </a>
     @else
-        <video controls preload="none" playsinline class="block aspect-video w-full" width="1440" height="900"
+        <video controls preload="none" playsinline muted class="block aspect-video w-full" width="1280" height="720"
                @if ($poster) poster="{{ $poster }}" @endif aria-label="{{ $title }}">
-            <source src="{{ $url }}" type="video/mp4">
+            <source src="{{ $src }}" type="video/mp4">
         </video>
+        <p class="flex items-center gap-2 px-5 py-3 font-medium text-white">
+            <svg viewBox="0 0 24 24" class="h-4 w-4 shrink-0 text-celeste-400" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+            {{ $title }}
+        </p>
     @endif
 </div>

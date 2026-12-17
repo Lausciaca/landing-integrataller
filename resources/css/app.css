@@ -469,6 +469,28 @@
         font-weight: 700;
     }
 
+    /* La prueba gratis, arriba de todo en la portada: más visible que la promo */
+    .oferta-prueba {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        width: fit-content;
+        border-radius: 999px;
+        background: #fff;
+        padding: 6px 16px 6px 12px;
+        color: var(--color-azul-800);
+        font-size: 15px;
+        line-height: 22px;
+        font-weight: 700;
+    }
+
+    @media (min-width: 768px) {
+        .oferta-prueba {
+            font-size: 16px;
+            line-height: 24px;
+        }
+    }
+
     /* Cuenta regresiva de la promo: bloques sobre el azul (o sobre blanco con -claro) */
     .cuenta-regresiva-bloque {
         display: flex;

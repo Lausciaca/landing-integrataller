@@ -40,7 +40,9 @@ class PreciosTest extends TestCase
         // La portada y la pregunta frecuente usan el mismo porcentaje que el plan, no el respaldo de la configuración.
         $this->assertStringContainsString('<span class="oferta mt-2 flex w-fit md:mt-3">40% de descuento de por vida</span>', $html);
         $this->assertStringNotContainsString('50% de descuento', $html);
-        $this->assertStringNotContainsString('gratis', $html);
+        // Días de la prueba y pago anual (sin precio_anual del SaaS: 10 meses).
+        $this->assertStringContainsString('30 días gratis, sin tarjeta', $html);
+        $this->assertStringContainsString("el plan Pro sale $\u{00A0}720.000 por año, en vez de $\u{00A0}864.000.", $html);
         $this->assertStringContainsString("$\u{00A0}120.000", $html);
         $this->assertStringContainsString("$\u{00A0}72.000", $html);
         $this->assertStringContainsString('por mes, final', $html);
@@ -66,6 +68,14 @@ class PreciosTest extends TestCase
         $this->assertStringContainsString('"priceCurrency":"ARS"', $html);
         // Sin Corporation no hay segunda tarjeta.
         $this->assertStringNotContainsString('Plan Corporation', $html);
+    }
+
+    public function test_el_pago_anual_usa_el_precio_anual_del_saas(): void
+    {
+        $this->saasResponde([$this->pro(['precio_anual' => 700000])]);
+
+        $this->assertSame(700000.0, app(PlanesPublicos::class)->datos()['pro']['precio_anual']);
+        $this->get('/')->assertOk()->assertSee("el plan Pro sale $\u{00A0}700.000 por año, en vez de $\u{00A0}864.000.", false);
     }
 
     public function test_corporation_y_transferencia_se_muestran_si_el_saas_los_informa(): void

@@ -207,7 +207,7 @@ class AnalyticsTest extends TestCase
             'subscription_email' => 'lector@example.test',
             'subscription_source' => 'footer',
             'attribution' => json_encode($this->attribution()),
-        ], ['User-Agent' => self::UA])->assertSessionHas('conversion', fn (array $c) => $c['meta'] === 'CompleteRegistration');
+        ], ['User-Agent' => self::UA])->assertSessionHas('conversion', fn (array $c) => $c['meta'] === 'SuscripcionNewsletter');
 
         $this->assertDatabaseHas('analytics_events', ['type' => 'newsletter_submit', 'label' => 'footer', 'utm_source' => 'facebook']);
     }
